@@ -9,12 +9,14 @@ public partial class MainWindow : Window
     private PageNavigatorService _pageNavigationService;
     private ViewModelMediator _mediator;
 
-    public MainWindow()
+    public MainWindow(PageNavigatorService pageNavigationService, ViewModelMediator mediator)
     {
         InitializeComponent();
 
-        _pageNavigationService = new(Frame);
-        _mediator = new(_pageNavigationService);
+        _pageNavigationService = pageNavigationService;
+        _mediator = mediator;
+
+        _pageNavigationService.Initialize(Frame);
         _pageNavigationService.NavigateTo(new StartPage(_mediator));
 
         DataContext = _mediator.MainWindowViewModel;

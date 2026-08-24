@@ -1,6 +1,8 @@
-﻿using Reporter.Logic.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Reporter.Logic.Configuration;
 using ReporterApp.DAL;
 using ReporterApp.WindowApp.Configuration;
+using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main;
 using System.Diagnostics;
 using System.IO;
@@ -10,16 +12,19 @@ namespace ReporterApp.WindowApp;
 
 public partial class App : Application
 {
-    private readonly MainWindowConfigurationService 
-        _mainWindowConfigurationService = new();
+    private IServiceProvider _serviceProvider = null!;
+    private MainWindowConfigurationService _mainWindowConfigurationService = null!;
     private MainWindow _mainWindow = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         ConfigureApplicationFileSystem();
-        
-        _mainWindow = new();
+
+        _serviceProvider = BuildServiceProvider();
+
+        _mainWindowConfigurationService = _serviceProvider.GetRequiredService<MainWindowConfigurationService>();
+        _mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
 
         var windowConfig = _mainWindowConfigurationService.ConfigureWindow(_mainWindow);
 
@@ -33,6 +38,18 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _mainWindowConfigurationService.SaveWindowConfiguration(_mainWindow);
+    }
+
+    private static IServiceProvider BuildServiceProvider()
+    {
+        var services = new ServiceCollection();
+
+        services.AddSingleton<MainWindowConfigurationService>();
+        services.AddSingleton<PageNavigatorService>();
+        services.AddSingleton<ViewModelMediator>();
+        services.AddSingleton<MainWindow>();
+
+        return services.BuildServiceProvider();
     }
 
     private void LaunchWeb(WindowConfiguration windowConfig)

@@ -4,9 +4,11 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `App.xaml.cs` создаёт `IServiceProvider` через `ServiceCollection`, без `Microsoft.Extensions.Hosting`
-- [ ] Существующие классы (`ViewModelMediator`, `PageNavigatorService`, `MainWindow`, `MainWindowViewModel` и т.д.) зарегистрированы в контейнере и резолвятся через него в composition root, вместо ручного `new` в `App.xaml.cs`/`MainWindow.xaml.cs`
-- [ ] Поведение приложения не изменилось: сборка, запуск, навигация по всем экранам работают как до тикета
-- [ ] `dotnet build ReporterApp.slnx` и `dotnet test ReporterApp.UnitTests/ReporterApp.UnitTests.csproj` проходят
+- [x] `App.xaml.cs` создаёт `IServiceProvider` через `ServiceCollection`, без `Microsoft.Extensions.Hosting`
+- [x] Существующие классы (`ViewModelMediator`, `PageNavigatorService`, `MainWindow`, `MainWindowViewModel` и т.д.) зарегистрированы в контейнере и резолвятся через него в composition root, вместо ручного `new` в `App.xaml.cs`/`MainWindow.xaml.cs`
+- [x] Поведение приложения не изменилось: сборка, запуск, навигация по всем экранам работают как до тикета
+- [x] `dotnet build ReporterApp.slnx` и `dotnet test ReporterApp.UnitTests/ReporterApp.UnitTests.csproj` проходят
+
+**Notes:** `PageNavigatorService` больше не принимает `Frame` в конструкторе (он ещё не существует на момент регистрации в контейнере) — теперь это singleton с методом `Initialize(Frame)`, который `MainWindow` вызывает после `InitializeComponent()`. `MainWindowViewModel` продолжает создаваться внутри `ViewModelMediator` (не резолвится отдельно из контейнера) — его время жизни привязано к медиатору до тикета 04/05.
