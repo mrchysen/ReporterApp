@@ -1,0 +1,3 @@
+# DI через ручной ServiceCollection, а не Generic Host
+
+Приложению нужен DI-контейнер, чтобы уйти от ручной сборки зависимостей (`new MainWindow()`, `new ViewModelMediator(...)` и т.д. в `App.xaml.cs`/`MainWindow.xaml.cs`). Выбрали `Microsoft.Extensions.DependencyInjection` с ручным `ServiceCollection` → `BuildServiceProvider()` в `App.xaml.cs`, а не `Microsoft.Extensions.Hosting`/`HostBuilder`. `Hosting` добавляет концепции жизненного цикла хоста (`IHostedService`, `Host.Run`), рассчитанные на серверные/фоновые приложения — для однопользовательского WPF-приложения этого размера они не нужны и усложнили бы `App.xaml.cs` без выгоды.

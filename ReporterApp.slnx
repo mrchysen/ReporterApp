@@ -2,6 +2,11 @@
   <Folder Name="/Элементы решения/">
     <File Path="global_tasks.md" />
     <File Path="QWEN.md" />
+    <File Path="CONTEXT.md" />
+  </Folder>
+  <Folder Name="/Элементы решения/adr/">
+    <File Path="docs/adr/0001-manual-service-collection-not-generic-host.md" />
+    <File Path="docs/adr/0002-transient-viewmodels-and-report-session-state.md" />
   </Folder>
   <Project Path="ReporterApp.Core/ReporterApp.Core.csproj" />
   <Project Path="ReporterApp.DAL/ReporterApp.DAL.csproj" />
