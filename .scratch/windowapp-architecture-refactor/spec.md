@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # Рефакторинг архитектуры ReporterApp.WindowApp
 
