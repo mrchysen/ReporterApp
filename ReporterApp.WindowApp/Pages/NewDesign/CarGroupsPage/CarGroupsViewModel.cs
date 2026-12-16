@@ -12,7 +12,6 @@ namespace ReporterApp.WindowApp.Pages.NewDesign.CarGroupsPage;
 public partial class CarGroupsViewModel : ObservableObject
 {
     private const string NewGroupBaseName = "Новая группа";
-    private static readonly char[] InvalidNameChars = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
     private readonly ICarGroupsStore _carGroupsStore;
     private readonly IDialogService _dialogService;
@@ -31,6 +30,8 @@ public partial class CarGroupsViewModel : ObservableObject
         {
             AddItem(group);
         }
+
+        data.NormalizeSelection();
 
         SelectedGroup = Groups
             .FirstOrDefault(g => string.Equals(g.Name, data.LastSelectedGroup, StringComparison.OrdinalIgnoreCase))
@@ -82,7 +83,13 @@ public partial class CarGroupsViewModel : ObservableObject
     [RelayCommand]
     private void Save()
     {
-        var error = Validate();
+        var groups = Groups.Select(group => new CarGroup
+        {
+            Name = group.Name.Trim(),
+            Numbers = group.ParseNumbers()
+        }).ToList();
+
+        var error = CarGroupValidator.Validate(groups);
 
         if (error is not null)
         {
@@ -96,13 +103,14 @@ public partial class CarGroupsViewModel : ObservableObject
             group.Name = group.Name.Trim();
         }
 
+        if (SelectedGroup is null && Groups.Count > 0)
+        {
+            SelectedGroup = Groups[0];
+        }
+
         var data = new CarGroupsData
         {
-            Groups = Groups.Select(group => new CarGroup
-            {
-                Name = group.Name,
-                Numbers = group.ParseNumbers()
-            }).ToList(),
+            Groups = groups,
             LastSelectedGroup = SelectedGroup?.Name
         };
 
@@ -144,49 +152,5 @@ public partial class CarGroupsViewModel : ObservableObject
         }
 
         return $"{NewGroupBaseName} {index}";
-    }
-
-    private string? Validate()
-    {
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var group in Groups)
-        {
-            var name = group.Name.Trim();
-
-            if (string.IsNullOrEmpty(name))
-            {
-                return "Название группы не может быть пустым.";
-            }
-
-            if (name.IndexOfAny(InvalidNameChars) >= 0)
-            {
-                return $"Название группы «{name}» содержит недопустимые символы: <>:\"/\\|?*.";
-            }
-
-            if (!names.Add(name))
-            {
-                return $"Группа с названием «{name}» уже существует.";
-            }
-        }
-
-        var numberOwners = new Dictionary<string, string>();
-
-        foreach (var group in Groups)
-        {
-            var name = group.Name.Trim();
-
-            foreach (var number in group.ParseNumbers().Distinct())
-            {
-                if (numberOwners.TryGetValue(number, out var owner))
-                {
-                    return $"Номер «{number}» уже указан в группе «{owner}».";
-                }
-
-                numberOwners[number] = name;
-            }
-        }
-
-        return null;
     }
 }

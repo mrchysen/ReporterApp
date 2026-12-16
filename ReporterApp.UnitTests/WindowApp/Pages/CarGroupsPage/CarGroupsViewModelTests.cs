@@ -396,6 +396,36 @@ public class CarGroupsViewModelTests
     }
 
     [Fact]
+    public void SaveCommand_NoSelectedGroupWithGroups_SelectsFirstAndSavesIt()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups =
+            [
+                new CarGroup { Name = "Первая", Numbers = ["111"] },
+                new CarGroup { Name = "Вторая", Numbers = ["222"] }
+            ],
+            LastSelectedGroup = "Первая"
+        });
+        viewModel.SelectedGroup = null;
+
+        CarGroupsData? savedData = null;
+        _groupsStoreMock
+            .Setup(s => s.Save(It.IsAny<CarGroupsData>(), It.IsAny<string>()))
+            .Callback((CarGroupsData data, string _) => savedData = data)
+            .Returns(new CarGroupsOperationInfo { Result = FileOperationResult.Success });
+
+        // Act
+        viewModel.SaveCommand.Execute(null);
+
+        // Assert
+        Assert.Equal("Первая", viewModel.SelectedGroup?.Name);
+        Assert.NotNull(savedData);
+        Assert.Equal("Первая", savedData.LastSelectedGroup);
+    }
+
+    [Fact]
     public void SaveCommand_StoreReturnsError_ShowsMessageAndDoesNotSetSaved()
     {
         // Arrange

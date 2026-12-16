@@ -107,7 +107,7 @@ public class CarGroupsStoreTests : IDisposable
     #region Save Tests
 
     [Fact]
-    public void Save_MultipleGroupsWithDuplicatesInsideGroup_ThenLoadPreservesAll()
+    public void Save_GroupsWithDuplicateNumbersInsideGroup_LoadReturnsAllGroupsAndNumbers()
     {
         // Arrange
         ICarGroupsStore store = new CarGroupsStore();
@@ -193,7 +193,9 @@ public class CarGroupsStoreTests : IDisposable
         // Arrange
         ICarGroupsStore store = new CarGroupsStore();
         var data = new CarGroupsData { Groups = [new CarGroup { Name = "Первая", Numbers = [] }] };
-        var invalidPath = "Z:\\NonExistentDrive\\CarGroups.json";
+        var blockerFilePath = Path.Combine(_testDirectory, "blocker");
+        File.WriteAllText(blockerFilePath, "not a directory");
+        var invalidPath = Path.Combine(blockerFilePath, "CarGroups.json");
 
         // Act
         var result = store.Save(data, invalidPath);

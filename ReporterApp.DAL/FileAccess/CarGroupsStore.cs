@@ -89,16 +89,7 @@ public class CarGroupsStore : ICarGroupsStore
             group.Numbers ??= new();
         }
 
-        if (data.Groups.Count == 0)
-        {
-            data.LastSelectedGroup = null;
-            return;
-        }
-
-        var selected = data.Groups
-            .FirstOrDefault(g => string.Equals(g.Name, data.LastSelectedGroup, StringComparison.OrdinalIgnoreCase));
-
-        data.LastSelectedGroup = selected?.Name ?? data.Groups[0].Name;
+        data.NormalizeSelection();
     }
 
     private static CarGroupsOperationInfo Success(CarGroupsData data) => new()
