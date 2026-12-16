@@ -10,7 +10,6 @@ namespace ReporterApp.WindowApp.Windows.Main;
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly ViewModelMediator _mediator;
-    private readonly PageNavigatorService _pageNavigatorService;
 
     private SaveReportCommand _saveReportCommand;
     private OpenReportSettingsPageCommand _openReportSettingsPageCommand;
@@ -25,22 +24,20 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel(
         ViewModelMediator mediator,
-        PageNavigatorService pageNavigatorService,
         INavigationService navigationService,
         IReportSessionState sessionState,
         IMessenger messenger)
     {
         _mediator = mediator;
-        _pageNavigatorService = pageNavigatorService;
 
         _saveReportCommand = new(_mediator);
-        _openReportSettingsPageCommand = new(_pageNavigatorService, _mediator);
+        _openReportSettingsPageCommand = new(navigationService, sessionState);
         _openReportPageCommand = new(navigationService, sessionState);
         _openReportCommand = new(navigationService, sessionState);
         _copyToClipboardCommand = new(_mediator);
         _resetCarsCommand = new(_mediator);
         _openStartPageCommand = new(navigationService, sessionState);
-        _openCarNumberPageCommand = new(_mediator, _pageNavigatorService);
+        _openCarNumberPageCommand = new(navigationService);
         _openDataFolderCommand = new();
         _openConfigurationFolderCommand = new();
 

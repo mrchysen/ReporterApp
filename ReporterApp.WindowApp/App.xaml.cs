@@ -5,6 +5,8 @@ using Reporter.Logic.Configuration;
 using ReporterApp.DAL;
 using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Configuration;
+using ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
+using ReporterApp.WindowApp.Pages.NewDesign.FileManagementPage;
 using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 using ReporterApp.WindowApp.Pages.NewDesign.StartPage;
 using ReporterApp.WindowApp.Utils;
@@ -65,6 +67,10 @@ public partial class App : Application
         services.AddTransient<StartPage>();
         services.AddTransient<ReportPageViewModel>();
         services.AddTransient<ReportPage>();
+        services.AddTransient<FileManagementPageViewModel>();
+        services.AddTransient<FileManagementPage>();
+        services.AddTransient<CarNumberViewModel>();
+        services.AddTransient<CarNumberPage>();
 
         return services.BuildServiceProvider();
     }

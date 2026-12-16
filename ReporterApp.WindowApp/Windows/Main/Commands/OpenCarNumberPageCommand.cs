@@ -6,21 +6,13 @@ namespace ReporterApp.WindowApp.Windows.Main.Commands;
 
 public class OpenCarNumberPageCommand : BaseMainWindowCommand
 {
-    private ViewModelMediator _mediator;
-    private PageNavigatorService _pageNavigatorService;
+    private readonly INavigationService _navigationService;
 
-    public OpenCarNumberPageCommand(
-        ViewModelMediator mediator, 
-        PageNavigatorService pageNavigatorService)
+    public OpenCarNumberPageCommand(INavigationService navigationService)
     {
-        _mediator = mediator;
-        _pageNavigatorService = pageNavigatorService;
+        _navigationService = navigationService;
     }
 
     public override void Execute(object? parameter)
-    {
-        //_mediator.CarNumberViewModel = new();
-
-        _pageNavigatorService.NavigateTo(new CarNumberPage(_mediator));
-    }
+        => _navigationService.NavigateTo<CarNumberPage>();
 }

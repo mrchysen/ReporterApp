@@ -11,17 +11,20 @@ namespace ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
 
 public partial class CarNumberViewModel : ObservableObject
 {
-    private readonly IViewModelMediator _mediator;
+    private readonly IReportSessionState _sessionState;
+    private readonly ICarsFileReader _carsFileReader;
     private readonly ICarsFileWriter _carsFileWriter;
 
     public CarNumberViewModel(
-        IViewModelMediator mediator,
-        ICarsFileWriter? carsFileWriter = null)
+        IReportSessionState sessionState,
+        ICarsFileReader carsFileReader,
+        ICarsFileWriter carsFileWriter)
     {
-        _mediator = mediator;
-        _carsFileWriter = carsFileWriter ?? new CarsFileWriter();
+        _sessionState = sessionState;
+        _carsFileReader = carsFileReader;
+        _carsFileWriter = carsFileWriter;
 
-        var cars = new CarsFileReader()
+        var cars = _carsFileReader
                 .ReadOnlyNumbers(FilesConfiguration.GetCarsNumbersFilePath)
                 .Cars ?? [];
 
@@ -45,9 +48,9 @@ public partial class CarNumberViewModel : ObservableObject
             .Select(num => new Car() { Number = num })
             .ToList();
 
-        MergeActualCarsWithNew(_mediator.ReportPageViewModel.Cars, carsWithNewNumbers);
+        MergeActualCarsWithNew(_sessionState.Cars, carsWithNewNumbers);
 
-        _mediator.SetCars(carsWithNewNumbers, true);
+        _sessionState.SetCars(carsWithNewNumbers, true);
 
         var carsFileWriter = _carsFileWriter
             .WriteCarNumbers(carsWithNewNumbers, FilesConfiguration.GetCarsNumbersFilePath);

@@ -4,10 +4,12 @@
 
 **Blocked by:** 05, 06 (порядок миграции экранов зафиксирован — сначала `ReportPage`, затем эти два), 03.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `FileManagementPageViewModel` — transient, зависит от `IReportSessionState`/`INavigationService`, не от `ViewModelMediator`
-- [ ] `CarNumberViewModel` — transient, зависит от `IReportSessionState`/`INavigationService`/`ICarsFileReader`/`ICarsFileWriter`, не от `ViewModelMediator`
-- [ ] Изменение даты отчёта на `FileManagementPage` корректно отражается в `ReportPage` (через `IReportSessionState`, как замена прежней прямой подписке)
-- [ ] Редактирование номеров машин на `CarNumberPage` и сохранение (`SaveCommand`) работает end-to-end на новых сервисах
-- [ ] Существующие тесты (`SaveCommandTests` и т.п.) обновлены под новые зависимости и проходят
+- [x] `FileManagementPageViewModel` — transient, зависит от `IReportSessionState`/`INavigationService`, не от `ViewModelMediator`
+- [x] `CarNumberViewModel` — transient, зависит от `IReportSessionState`/`INavigationService`/`ICarsFileReader`/`ICarsFileWriter`, не от `ViewModelMediator`
+- [x] Изменение даты отчёта на `FileManagementPage` корректно отражается в `ReportPage` (через `IReportSessionState`, как замена прежней прямой подписке)
+- [x] Редактирование номеров машин на `CarNumberPage` и сохранение (`SaveCommand`) работает end-to-end на новых сервисах
+- [x] Существующие тесты (`SaveCommandTests` и т.п.) обновлены под новые зависимости и проходят
+
+**Notes:** `FileManagementPageViewModel` и `CarNumberViewModel` зарегистрированы transient в `App.xaml.cs`; обе страницы получают ViewModel через DI. `FileManagementPageViewModel` читает начальную дату из `IReportSessionState`, при изменении `ReportDate` вызывает `SetDate`, а внешние изменения даты получает через `ReportDateChangedMessage` (`WeakReferenceMessenger`). `CarNumberViewModel` получает `ICarsFileReader`/`ICarsFileWriter` через конструктор и работает с машинами через `IReportSessionState.Cars`/`SetCars`. `OpenReportSettingsPageCommand` и `OpenCarNumberPageCommand` переведены на `INavigationService`/`IReportSessionState` (использование `ViewModelMediator`/`PageNavigatorService` убрано из `MainWindowViewModel` для этих команд). `ViewModelMediator` пока остаётся для команд из тикета 08. Тесты: обновлён `SaveCommandTests`, добавлен `FileManagementPageViewModelTests`.

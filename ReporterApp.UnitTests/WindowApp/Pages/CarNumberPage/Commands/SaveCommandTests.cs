@@ -1,28 +1,51 @@
-﻿using CommunityToolkit.Mvvm.Messaging;
+﻿using DAL.FileAccess;
 using Moq;
+using ReporterApp.DAL;
 using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
-using ReporterApp.WindowApp.Pages.NewDesign.FileManagementPage;
-using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 using ReporterApp.WindowApp.Utils;
 
 namespace ReporterApp.UnitTests.WindowApp.Pages.CarNumberPage;
 
 public class SaveCommandTests
 {
+    private readonly Mock<ICarsFileReader> _carsFileReaderMock = new();
     private readonly Mock<ICarsFileWriter> _carsFileWriterMock = new();
-    private readonly Mock<IViewModelMediator> _mediatorMock = new();
+    private readonly Mock<IReportSessionState> _sessionStateMock = new();
 
     private CarNumberViewModel _viewModel;
 
     public SaveCommandTests()
     {
-        _mediatorMock.Setup(c => c.FileManagementPageViewModel)
-            .Returns(new FileManagementPageViewModel());
+        _carsFileReaderMock
+            .Setup(r => r.ReadOnlyNumbers(It.IsAny<string>()))
+            .Returns(new CarsOperationInfo { Cars = [] });
 
         _viewModel = new CarNumberViewModel(
-            _mediatorMock.Object,
+            _sessionStateMock.Object,
+            _carsFileReaderMock.Object,
             _carsFileWriterMock.Object);
+    }
+
+    [Fact]
+    public void Constructor_FileHasNumbers_InitializesNumberText()
+    {
+        // Arrange
+        _carsFileReaderMock
+            .Setup(r => r.ReadOnlyNumbers(It.IsAny<string>()))
+            .Returns(new CarsOperationInfo
+            {
+                Cars = [new Car { Number = "111" }, new Car { Number = "222" }]
+            });
+
+        // Act
+        var viewModel = new CarNumberViewModel(
+            _sessionStateMock.Object,
+            _carsFileReaderMock.Object,
+            _carsFileWriterMock.Object);
+
+        // Assert
+        Assert.Equal("111\r\n222", viewModel.NumberText);
     }
 
     [Fact]
@@ -43,19 +66,20 @@ public class SaveCommandTests
             Number = "2"
         };
 
-        var sessionStateMock = new Mock<IReportSessionState>();
-        sessionStateMock.SetupGet(s => s.Cars).Returns(cars);
-        var reportVM = new ReportPageViewModel(sessionStateMock.Object, new WeakReferenceMessenger());
+        _sessionStateMock.SetupGet(s => s.Cars).Returns(cars);
 
         _viewModel.NumberText = $"{cars[0].Number}\r\n{newCar.Number}\r\n{cars[1].Number}";
 
-        _mediatorMock.Setup(c => c.ReportPageViewModel)
-            .Returns(reportVM);
-
         List<Car> mergedCars = new();
+        bool withReset = false;
 
-        _mediatorMock.Setup(c => c.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()))
-            .Callback((List<Car> c, bool _) => mergedCars.AddRange(c));
+        _sessionStateMock
+            .Setup(s => s.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()))
+            .Callback((List<Car> c, bool reset) =>
+            {
+                mergedCars.AddRange(c);
+                withReset = reset;
+            });
 
         // Act
         _viewModel.SaveCommand.Execute(null);
@@ -68,6 +92,7 @@ public class SaveCommandTests
         }
 
         Assert.Contains(newCar.Number, mergedCars.Select(s => s.Number));
+        Assert.True(withReset);
 
         _carsFileWriterMock.Verify(c => c.WriteCarNumbers(It.IsAny<List<Car>>(), It.IsAny<string>()), Times.Once);
     }
