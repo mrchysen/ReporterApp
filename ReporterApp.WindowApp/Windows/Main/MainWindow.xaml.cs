@@ -8,15 +8,11 @@ public partial class MainWindow : Window
 {
     public MainWindow(
         INavigationService navigationService,
-        PageNavigatorService pageNavigatorService,
         MainWindowViewModel viewModel)
     {
         InitializeComponent();
 
         navigationService.Initialize(Frame);
-
-        // Legacy navigation service is still used by not-yet-migrated pages.
-        pageNavigatorService.Initialize(Frame);
 
         navigationService.NavigateTo<StartPage>();
 

@@ -52,8 +52,6 @@ public partial class App : Application
         var services = new ServiceCollection();
 
         services.AddSingleton<MainWindowConfigurationService>();
-        services.AddSingleton<PageNavigatorService>();
-        services.AddSingleton<ViewModelMediator>();
         services.AddSingleton<MainWindow>();
         services.AddSingleton<ICarsFileReader, CarsFileReader>();
         services.AddSingleton<ICarsFileWriter, CarsFileWriter>();
