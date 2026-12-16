@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Messaging;
 using DAL.FileAccess;
 using Microsoft.Extensions.DependencyInjection;
 using Reporter.Logic.Configuration;
@@ -53,6 +54,9 @@ public partial class App : Application
         services.AddSingleton<ICarsFileReader, CarsFileReader>();
         services.AddSingleton<ICarsFileWriter, CarsFileWriter>();
         services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
+        services.AddSingleton<IReportSessionState, ReportSessionState>();
+        services.AddSingleton<INavigationService, NavigationService>();
 
         return services.BuildServiceProvider();
     }

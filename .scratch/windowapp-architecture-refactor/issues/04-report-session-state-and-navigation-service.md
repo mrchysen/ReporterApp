@@ -4,10 +4,12 @@
 
 **Blocked by:** 01 (DI-контейнер), 02 (нужен уже схлопнутый единственный `IReportBuilder`, чтобы не проектировать состояние под несуществующий больше выбор типа отчёта).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `IReportSessionState` реализован: `SetCars`/`SetDate`/`SetReportBuilder`/`SetOpenReportStatus` меняют состояние и рассылают уведомление через `WeakReferenceMessenger`
-- [ ] Юнит-тесты на `IReportSessionState`: изменение состояния → подписчик получает ожидаемое сообщение (новый тестовый сид для WindowApp)
-- [ ] `INavigationService` реализован: резолвит `Page` через DI по запрошенному типу, устанавливает во `Frame.Content`
-- [ ] Оба сервиса зарегистрированы в DI-контейнере
-- [ ] Ни один существующий экран/команда ещё не переключены на новые сервисы — `ViewModelMediator` и `PageNavigatorService` продолжают работать как раньше, приложение ведёт себя идентично состоянию до тикета
+- [x] `IReportSessionState` реализован: `SetCars`/`SetDate`/`SetReportBuilder`/`SetOpenReportStatus` меняют состояние и рассылают уведомление через `WeakReferenceMessenger`
+- [x] Юнит-тесты на `IReportSessionState`: изменение состояния → подписчик получает ожидаемое сообщение (новый тестовый сид для WindowApp)
+- [x] `INavigationService` реализован: резолвит `Page` через DI по запрошенному типу, устанавливает во `Frame.Content`
+- [x] Оба сервиса зарегистрированы в DI-контейнере
+- [x] Ни один существующий экран/команда ещё не переключены на новые сервисы — `ViewModelMediator` и `PageNavigatorService` продолжают работать как раньше, приложение ведёт себя идентично состоянию до тикета
+
+**Notes:** `IReportSessionState`/`ReportSessionState` и сообщения (`CarsChangedMessage`, `ReportDateChangedMessage`, `ReportBuilderChangedMessage`, `NeedToReadCarChangedMessage`) — в `ReporterApp.WindowApp/Utils/`. `ReportSessionState` принимает `IMessenger` через конструктор, в DI зарегистрирован `WeakReferenceMessenger.Default` как singleton `IMessenger`, поэтому тесты могут подставлять свой `WeakReferenceMessenger`. `INavigationService`/`NavigationService` — в `Utils/NavigationService.cs`, API `Initialize(Frame)` + `NavigateTo<TPage>() where TPage : Page`, страница резолвится из `IServiceProvider`. Тесты — `ReporterApp.UnitTests/WindowApp/Utils/ReportSessionStateTests.cs`.
