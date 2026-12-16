@@ -31,7 +31,7 @@ public class CarsFileReaderTests : IDisposable
     public void ReadJson_FileDoesNotExist_ReturnsInfoResult()
     {
         // Arrange
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
         var nonExistentPath = Path.Combine(_testDirectory, "nonexistent.json");
 
         // Act
@@ -53,7 +53,7 @@ public class CarsFileReaderTests : IDisposable
             new Car { Number = "X456YX", IsWorked = false }
         };
         File.WriteAllText(_jsonFilePath, JsonSerializer.Serialize(cars));
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadJson(_jsonFilePath);
@@ -70,7 +70,7 @@ public class CarsFileReaderTests : IDisposable
     {
         // Arrange
         File.WriteAllText(_jsonFilePath, "[]");
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadJson(_jsonFilePath);
@@ -85,7 +85,7 @@ public class CarsFileReaderTests : IDisposable
     {
         // Arrange
         File.WriteAllText(_jsonFilePath, "{ invalid json }");
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadJson(_jsonFilePath);
@@ -100,7 +100,7 @@ public class CarsFileReaderTests : IDisposable
     {
         // Arrange
         File.WriteAllText(_jsonFilePath, "null");
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadJson(_jsonFilePath);
@@ -116,7 +116,7 @@ public class CarsFileReaderTests : IDisposable
         // Arrange
         var json = """[{"Number": "A111AA"}]""";
         File.WriteAllText(_jsonFilePath, json);
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadJson(_jsonFilePath);
@@ -137,7 +137,7 @@ public class CarsFileReaderTests : IDisposable
     public void ReadOnlyNumbers_FileDoesNotExist_ReturnsInfoResult()
     {
         // Arrange
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
         var nonExistentPath = Path.Combine(_testDirectory, "nonexistent.txt");
 
         // Act
@@ -154,7 +154,7 @@ public class CarsFileReaderTests : IDisposable
         // Arrange
         var content = "A123BC\r\nX456YX\r\nB789CC";
         File.WriteAllText(_txtFilePath, content);
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadOnlyNumbers(_txtFilePath);
@@ -172,7 +172,7 @@ public class CarsFileReaderTests : IDisposable
     {
         // Arrange
         File.WriteAllText(_txtFilePath, string.Empty);
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadOnlyNumbers(_txtFilePath);
@@ -189,7 +189,7 @@ public class CarsFileReaderTests : IDisposable
         // Arrange
         var content = "A123BC\r\n\r\nX456YX\r\n\r\n";
         File.WriteAllText(_txtFilePath, content);
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadOnlyNumbers(_txtFilePath);
@@ -205,7 +205,7 @@ public class CarsFileReaderTests : IDisposable
         // Arrange
         var content = "A123BC\r\n   \r\nX456YX";
         File.WriteAllText(_txtFilePath, content);
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadOnlyNumbers(_txtFilePath);
@@ -223,7 +223,7 @@ public class CarsFileReaderTests : IDisposable
     {
         // Arrange
         File.WriteAllText(_txtFilePath, "A123BC");
-        var reader = new CarsFileReader();
+        ICarsFileReader reader = new CarsFileReader();
 
         // Act
         var result = reader.ReadOnlyNumbers(_txtFilePath);

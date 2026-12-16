@@ -28,7 +28,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteJson_ValidCarsList_WritesJsonToFile()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car>
         {
             new Car { Number = "A123BC", IsWorked = true, FuelBegin = 10, FuelEnd = 50 },
@@ -54,7 +54,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteJson_EmptyCarsList_WritesEmptyArray()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car>();
         var filePath = Path.Combine(_testDirectory, "empty_output.json");
 
@@ -73,7 +73,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteJson_InvalidPath_ReturnsErrorResult()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car> { new Car { Number = "A123BC" } };
         var invalidPath = "Z:\\NonExistentDrive\\test.json";
 
@@ -89,7 +89,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteJson_CarWithAllProperties_SerializesAllProperties()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car>
         {
             new Car
@@ -129,7 +129,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteJson_OverwritesExistingFile_OverwritesContent()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var filePath = Path.Combine(_testDirectory, "overwrite_test.json");
 
         // Write initial content
@@ -159,7 +159,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteCarNumbers_ValidCarsList_WritesNumbersToFile()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car>
         {
             new Car { Number = "A123BC" },
@@ -187,7 +187,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteCarNumbers_EmptyCarsList_WritesEmptyFile()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car>();
         var filePath = Path.Combine(_testDirectory, "empty_numbers.txt");
 
@@ -206,7 +206,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteCarNumbers_SingleCar_WritesSingleNumber()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car> { new Car { Number = "A123BC" } };
         var filePath = Path.Combine(_testDirectory, "single_number.txt");
 
@@ -224,7 +224,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteCarNumbers_InvalidPath_ReturnsErrorResult()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car> { new Car { Number = "A123BC" } };
         var invalidPath = "Z:\\NonExistentDrive\\numbers.txt";
 
@@ -240,7 +240,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteCarNumbers_CarsWithEmptyNumbers_WritesEmptyLines()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var cars = new List<Car>
         {
             new Car { Number = "A123BC" },
@@ -267,7 +267,7 @@ public class CarsFileWriterTests : IDisposable
     public void WriteCarNumbers_OverwritesExistingFile_OverwritesContent()
     {
         // Arrange
-        var writer = new CarsFileWriter();
+        ICarsFileWriter writer = new CarsFileWriter();
         var filePath = Path.Combine(_testDirectory, "overwrite_numbers.txt");
 
         // Write initial content

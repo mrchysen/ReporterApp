@@ -2,7 +2,14 @@
 
 namespace DAL.FileAccess;
 
-public class CarsFileReader
+public interface ICarsFileReader
+{
+    CarsOperationInfo ReadJson(string path);
+
+    CarsOperationInfo ReadOnlyNumbers(string path);
+}
+
+public class CarsFileReader : ICarsFileReader
 {
     protected const string NotFoundFileText = "Info: Файла машин не нашлось(примерный файл <file_name>.car)";
     protected const string SuccessText = "Ok: Всё считалось";

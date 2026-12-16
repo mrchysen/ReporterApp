@@ -1,6 +1,8 @@
+using DAL.FileAccess;
 using Microsoft.Extensions.DependencyInjection;
 using Reporter.Logic.Configuration;
 using ReporterApp.DAL;
+using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Configuration;
 using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main;
@@ -48,6 +50,9 @@ public partial class App : Application
         services.AddSingleton<PageNavigatorService>();
         services.AddSingleton<ViewModelMediator>();
         services.AddSingleton<MainWindow>();
+        services.AddSingleton<ICarsFileReader, CarsFileReader>();
+        services.AddSingleton<ICarsFileWriter, CarsFileWriter>();
+        services.AddSingleton<IDialogService, DialogService>();
 
         return services.BuildServiceProvider();
     }
