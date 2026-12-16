@@ -6,18 +6,21 @@ namespace ReporterApp.WindowApp.Windows.Main.Commands;
 
 public class CopyToClipboardCommand : BaseMainWindowCommand
 {
-    private readonly ViewModelMediator _mediator;
+    private readonly IReportSessionState _sessionState;
 
-    public CopyToClipboardCommand(ViewModelMediator mediator)
+    public CopyToClipboardCommand(IReportSessionState sessionState)
     {
-        _mediator = mediator;
+        _sessionState = sessionState;
     }
 
     public override bool CanExecute(object? parameter)
-        => _mediator.ReportPageViewModel.Builder != null;
+        => _sessionState.ReportBuilder != null;
 
     public override void Execute(object? parameter)
     {
-        Clipboard.SetText(_mediator.ReportPageViewModel.ReportText);
+        var reportText = _sessionState.ReportBuilder?
+            .Build(_sessionState.Cars, _sessionState.ReportDate) ?? string.Empty;
+
+        Clipboard.SetText(reportText);
     }
 }

@@ -7,19 +7,23 @@ namespace ReporterApp.WindowApp.Windows.Main.Commands;
 
 public class ResetCarsCommand : BaseMainWindowCommand
 {
-    private ViewModelMediator _mediator;
+    private readonly ICarsFileReader _carsFileReader;
+    private readonly IReportSessionState _sessionState;
 
-    public ResetCarsCommand(ViewModelMediator mediator)
+    public ResetCarsCommand(
+        ICarsFileReader carsFileReader,
+        IReportSessionState sessionState)
     {
-        _mediator = mediator;
+        _carsFileReader = carsFileReader;
+        _sessionState = sessionState;
     }
 
     public override void Execute(object? parameter)
     {
-        var cars = new CarsFileReader()
+        var cars = _carsFileReader
             .ReadOnlyNumbers(FilesConfiguration.GetCarsNumbersFilePath)
             .Cars ?? [];
 
-        _mediator.SetCars(cars, withReset: true);
+        _sessionState.SetCars(cars, withReset: true);
     }
 }

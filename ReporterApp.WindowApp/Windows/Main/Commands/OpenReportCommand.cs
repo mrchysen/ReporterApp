@@ -11,13 +11,16 @@ public class OpenReportCommand : BaseMainWindowCommand
 {
     private readonly INavigationService _navigationService;
     private readonly IReportSessionState _sessionState;
+    private readonly ICarsFileReader _carsFileReader;
 
     public OpenReportCommand(
         INavigationService navigationService,
-        IReportSessionState sessionState)
+        IReportSessionState sessionState,
+        ICarsFileReader carsFileReader)
     {
         _navigationService = navigationService;
         _sessionState = sessionState;
+        _carsFileReader = carsFileReader;
     }
 
     public override void Execute(object? parameter)
@@ -30,7 +33,7 @@ public class OpenReportCommand : BaseMainWindowCommand
         {
             string filePath = fileDialog.FileName;
 
-            var result = new CarsFileReader().ReadJson(filePath);
+            var result = _carsFileReader.ReadJson(filePath);
 
             Debug.WriteLine(result);
 

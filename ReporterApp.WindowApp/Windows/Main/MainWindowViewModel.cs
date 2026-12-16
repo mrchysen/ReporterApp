@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using DAL.FileAccess;
+using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main.Comands;
 using ReporterApp.WindowApp.Windows.Main.Commands;
@@ -9,8 +11,6 @@ namespace ReporterApp.WindowApp.Windows.Main;
 
 public partial class MainWindowViewModel : ObservableObject
 {
-    private readonly ViewModelMediator _mediator;
-
     private SaveReportCommand _saveReportCommand;
     private OpenReportSettingsPageCommand _openReportSettingsPageCommand;
     private OpenReportPageCommand _openReportPageCommand;
@@ -23,19 +23,19 @@ public partial class MainWindowViewModel : ObservableObject
     private OpenConfigurationFolderCommand _openConfigurationFolderCommand;
 
     public MainWindowViewModel(
-        ViewModelMediator mediator,
         INavigationService navigationService,
         IReportSessionState sessionState,
-        IMessenger messenger)
+        IMessenger messenger,
+        ICarsFileReader carsFileReader,
+        ICarsFileWriter carsFileWriter,
+        IDialogService dialogService)
     {
-        _mediator = mediator;
-
-        _saveReportCommand = new(_mediator);
+        _saveReportCommand = new(sessionState, carsFileWriter, dialogService);
         _openReportSettingsPageCommand = new(navigationService, sessionState);
         _openReportPageCommand = new(navigationService, sessionState);
-        _openReportCommand = new(navigationService, sessionState);
-        _copyToClipboardCommand = new(_mediator);
-        _resetCarsCommand = new(_mediator);
+        _openReportCommand = new(navigationService, sessionState, carsFileReader);
+        _copyToClipboardCommand = new(sessionState);
+        _resetCarsCommand = new(carsFileReader, sessionState);
         _openStartPageCommand = new(navigationService, sessionState);
         _openCarNumberPageCommand = new(navigationService);
         _openDataFolderCommand = new();

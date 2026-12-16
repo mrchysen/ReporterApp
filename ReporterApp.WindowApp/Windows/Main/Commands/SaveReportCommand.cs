@@ -9,20 +9,27 @@ namespace ReporterApp.WindowApp.Windows.Main.Comands;
 
 public class SaveReportCommand : BaseMainWindowCommand
 {
-    private readonly ViewModelMediator _mediator;
+    private readonly IReportSessionState _sessionState;
+    private readonly ICarsFileWriter _carsFileWriter;
+    private readonly IDialogService _dialogService;
 
-    public SaveReportCommand(ViewModelMediator mediator)
+    public SaveReportCommand(
+        IReportSessionState sessionState,
+        ICarsFileWriter carsFileWriter,
+        IDialogService dialogService)
     {
-        _mediator = mediator;
+        _sessionState = sessionState;
+        _carsFileWriter = carsFileWriter;
+        _dialogService = dialogService;
     }
 
     public override bool CanExecute(object? parameter)
-        => _mediator.ReportPageViewModel.Builder != null;
+        => _sessionState.ReportBuilder != null;
 
     public override void Execute(object? parameter)
     {
         // code that saves car files
-        var date = _mediator.FileManagementPageViewModel.ReportDate;
+        var date = _sessionState.ReportDate;
 
         string directoryPath = Path.Combine(
             FilesConfiguration.GetDataFolderPath,
@@ -38,25 +45,20 @@ public class SaveReportCommand : BaseMainWindowCommand
 
         if (File.Exists(path))
         {
-            var result = MessageBox.Show("Такой файл уже существует. Перезаписать его?", "Информация", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-
-            if (result == MessageBoxResult.No)
+            if (!_dialogService.Confirm("Такой файл уже существует. Перезаписать его?", "Информация"))
             {
                 return;
             }
         }
 
-        var cars = _mediator.ReportPageViewModel.Cars;
+        var cars = _sessionState.Cars;
 
-        var infoObject = new CarsFileWriter().WriteJson(cars, path);
+        var infoObject = _carsFileWriter.WriteJson(cars, path);
         Debug.WriteLine(infoObject);
 
-        Clipboard.SetText(_mediator.ReportPageViewModel.ReportText);
+        var reportText = _sessionState.ReportBuilder?.Build(cars, date) ?? string.Empty;
+        Clipboard.SetText(reportText);
 
-        MessageBox.Show(
-            "Файл сохранён.",
-            "Информация",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
+        _dialogService.ShowMessage("Файл сохранён.", "Информация");
     }
 }
