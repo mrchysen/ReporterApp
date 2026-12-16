@@ -1,24 +1,23 @@
 ﻿<Button x:Class="ReporterApp.WindowApp.Pages.NewDesign.StartPage.Components.StartPageButton"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:local="clr-namespace:ReporterApp.WindowApp.Pages.NewDesign.StartPage.Components"
-        mc:Ignorable="d" 
-        d:DesignHeight="60" 
+        mc:Ignorable="d"
+        d:DesignHeight="44"
         d:DesignWidth="180"
-        BorderBrush="{StaticResource FontColorBrush}"
-        Background="{StaticResource DefaultButtonBrush}"
-        Foreground="{StaticResource FontColorBrush}">
+        BorderThickness="0"
+        Background="{StaticResource FontColorBrush}"
+        Foreground="{StaticResource PrimaryColorBrush}"
+        Cursor="Hand">
     <Button.Template>
         <ControlTemplate
             TargetType="Button">
             <Border
                 x:Name="Border"
                 Padding="{TemplateBinding Padding}"
-                BorderBrush="{TemplateBinding BorderBrush}"
                 Background="{TemplateBinding Background}"
-                BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="10">
                 <ContentPresenter
                     HorizontalAlignment="Center"
@@ -32,7 +31,23 @@
                     <Setter
                         TargetName="Border"
                         Property="Background"
-                        Value="{StaticResource ButtonOnMouse}" />
+                        Value="#333333" />
+                </Trigger>
+                <Trigger
+                    Property="IsPressed"
+                    Value="true">
+                    <Setter
+                        TargetName="Border"
+                        Property="Background"
+                        Value="#000000" />
+                </Trigger>
+                <Trigger
+                    Property="IsEnabled"
+                    Value="false">
+                    <Setter
+                        TargetName="Border"
+                        Property="Opacity"
+                        Value="0.5" />
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
