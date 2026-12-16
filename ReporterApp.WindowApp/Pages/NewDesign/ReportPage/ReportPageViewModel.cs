@@ -1,5 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using ReporterApp.Core.Cars;
 using ReporterApp.Core.Reports;
 using ReporterApp.WindowApp.Pages.NewDesign.ReportPage.Commands;
@@ -8,10 +8,14 @@ using System.Windows.Input;
 
 namespace ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 
-public partial class ReportPageViewModel : ObservableObject
+public partial class ReportPageViewModel :
+    ObservableObject,
+    IRecipient<CarsChangedMessage>,
+    IRecipient<ReportBuilderChangedMessage>,
+    IRecipient<ReportDateChangedMessage>
 {
-    private readonly IViewModelMediator _mediator;
-    private List<Car> _cars = null!;
+    private readonly IMessenger _messenger;
+    private List<Car> _cars;
     private IReportBuilder? _reportBuilder;
     private CarEnumerator _carEnumerator;
     private DateTime _date;
@@ -26,15 +30,16 @@ public partial class ReportPageViewModel : ObservableObject
     private ChangeAddedInfoCommand _changeAddedInfoCommand;
 
     public ReportPageViewModel(
-        IViewModelMediator mediator,
-        IReportBuilder? reportBuilder = null,
-        List<Car>? cars = null)
+        IReportSessionState sessionState,
+        IMessenger messenger)
     {
-        _reportBuilder = reportBuilder;
+        _messenger = messenger;
+        _cars = sessionState.Cars ?? [];
+        _reportBuilder = sessionState.ReportBuilder;
+        _date = sessionState.ReportDate;
 
-        _cars = cars ?? [];
-        _carEnumerator = new(_cars ?? []);
-        _mediator = mediator;
+        _carEnumerator = new(_cars);
+        _messenger.RegisterAll(this);
 
         _nextCarCommand = new(_carEnumerator);
         _prevCarCommand = new(_carEnumerator);
@@ -44,16 +49,6 @@ public partial class ReportPageViewModel : ObservableObject
         _changeAddedInfoCommand = new(_carEnumerator);
         _change24ETStatusCommand = new(_carEnumerator);
         _workStatusChangeCommand = new(_carEnumerator);
-
-        _date = _mediator.FileManagementPageViewModel.ReportDate;
-
-        CreateReportText();
-
-        _mediator.FileManagementPageViewModel.PropertyChanged += (o, e) =>
-        {
-            _date = _mediator.FileManagementPageViewModel.ReportDate;
-            CreateReportText();
-        };
 
         _carEnumerator.PropertyChanged += (o, e) =>
         {
@@ -83,7 +78,13 @@ public partial class ReportPageViewModel : ObservableObject
     public IReportBuilder? Builder
     {
         get => _reportBuilder;
-        set => SetProperty(ref _reportBuilder, value);
+        set
+        {
+            if (SetProperty(ref _reportBuilder, value))
+            {
+                CreateReportText();
+            }
+        }
     }
 
     public List<Car> Cars
@@ -97,8 +98,7 @@ public partial class ReportPageViewModel : ObservableObject
         }
     }
 
-    [ObservableProperty]
-    private string _reportText = null!;
+    public string ReportText => _reportBuilder?.Build(_cars, _date) ?? string.Empty;
 
     public ICommand NextCarCommand => _nextCarCommand;
     public ICommand PrevCarCommand => _prevCarCommand;
@@ -111,8 +111,24 @@ public partial class ReportPageViewModel : ObservableObject
 
     public void ResetCarInEnumerator() => _carEnumerator.Reset();
 
-    private void CreateReportText()
+    public void Receive(CarsChangedMessage message)
     {
-        ReportText = _reportBuilder?.Build(_cars, _date)!;
+        Cars = message.Cars;
+
+        if (message.WithReset)
+        {
+            ResetCarInEnumerator();
+        }
     }
+
+    public void Receive(ReportBuilderChangedMessage message)
+        => Builder = message.Builder;
+
+    public void Receive(ReportDateChangedMessage message)
+    {
+        _date = message.Date;
+        CreateReportText();
+    }
+
+    private void CreateReportText() => OnPropertyChanged(nameof(ReportText));
 }

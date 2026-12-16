@@ -35,7 +35,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         _saveReportCommand = new(_mediator);
         _openReportSettingsPageCommand = new(_pageNavigatorService, _mediator);
-        _openReportPageCommand = new(_pageNavigatorService, _mediator);
+        _openReportPageCommand = new(navigationService, sessionState);
         _openReportCommand = new(navigationService, sessionState);
         _copyToClipboardCommand = new(_mediator);
         _resetCarsCommand = new(_mediator);

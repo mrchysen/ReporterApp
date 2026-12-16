@@ -1,4 +1,5 @@
-﻿using Moq;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using Moq;
 using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
 using ReporterApp.WindowApp.Pages.NewDesign.FileManagementPage;
@@ -42,7 +43,9 @@ public class SaveCommandTests
             Number = "2"
         };
 
-        var reportVM = new ReportPageViewModel(_mediatorMock.Object, null, cars);
+        var sessionStateMock = new Mock<IReportSessionState>();
+        sessionStateMock.SetupGet(s => s.Cars).Returns(cars);
+        var reportVM = new ReportPageViewModel(sessionStateMock.Object, new WeakReferenceMessenger());
 
         _viewModel.NumberText = $"{cars[0].Number}\r\n{newCar.Number}\r\n{cars[1].Number}";
 

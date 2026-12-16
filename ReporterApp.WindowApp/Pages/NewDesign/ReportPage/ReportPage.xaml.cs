@@ -7,20 +7,23 @@ namespace ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 
 public partial class ReportPage : Page
 {
-    public ReportPage(ViewModelMediator mediator, bool needToReadCars = true)
+    public ReportPage(
+        ReportPageViewModel viewModel,
+        IReportSessionState sessionState,
+        ICarsFileReader carsFileReader)
     {
         InitializeComponent();
 
-        if (needToReadCars)
+        if (sessionState.NeedToReadCar)
         {
-            var cars = new CarsFileReader()
+            var cars = carsFileReader
                 .ReadOnlyNumbers(FilesConfiguration.GetCarsNumbersFilePath)
                 .Cars ?? [];
 
-            mediator.SetCars(cars);
+            sessionState.SetCars(cars);
         }
 
-        DataContext = mediator.ReportPageViewModel;
+        DataContext = viewModel;
 
         CarIteratorComponent.DataContext = DataContext;
     }

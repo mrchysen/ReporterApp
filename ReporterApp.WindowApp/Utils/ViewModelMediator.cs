@@ -3,6 +3,7 @@ using ReporterApp.Core.Reports;
 using ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
 using ReporterApp.WindowApp.Pages.NewDesign.FileManagementPage;
 using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
+using System.ComponentModel;
 
 namespace ReporterApp.WindowApp.Utils;
 
@@ -20,8 +21,6 @@ public interface IViewModelMediator
 
 public class ViewModelMediator :
     IViewModelMediator,
-    IRecipient<ReportBuilderChangedMessage>,
-    IRecipient<CarsChangedMessage>,
     IRecipient<ReportDateChangedMessage>
 {
     private readonly IReportSessionState _sessionState;
@@ -36,7 +35,8 @@ public class ViewModelMediator :
         _sessionState = sessionState;
 
         _fileManagementPageViewModel = new();
-        _reportPageViewModel = new(this);
+        _fileManagementPageViewModel.PropertyChanged += OnFileManagementPageViewModelPropertyChanged;
+        _reportPageViewModel = new(sessionState, messenger);
         _carNumberViewModel = new(this);
 
         messenger.RegisterAll(this);
@@ -63,19 +63,20 @@ public class ViewModelMediator :
     public void SetDate(DateTime date)
         => _sessionState.SetDate(date);
 
-    void IRecipient<ReportBuilderChangedMessage>.Receive(ReportBuilderChangedMessage message)
-        => _reportPageViewModel.Builder = message.Builder;
-
-    void IRecipient<CarsChangedMessage>.Receive(CarsChangedMessage message)
+    void IRecipient<ReportDateChangedMessage>.Receive(ReportDateChangedMessage message)
     {
-        _reportPageViewModel.Cars = message.Cars;
-
-        if (message.WithReset)
+        if (_fileManagementPageViewModel.ReportDate != message.Date)
         {
-            _reportPageViewModel.ResetCarInEnumerator();
+            _fileManagementPageViewModel.ReportDate = message.Date;
         }
     }
 
-    void IRecipient<ReportDateChangedMessage>.Receive(ReportDateChangedMessage message)
-        => _fileManagementPageViewModel.ReportDate = message.Date;
+    private void OnFileManagementPageViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FileManagementPageViewModel.ReportDate)
+            && _sessionState.ReportDate != _fileManagementPageViewModel.ReportDate)
+        {
+            _sessionState.SetDate(_fileManagementPageViewModel.ReportDate);
+        }
+    }
 }

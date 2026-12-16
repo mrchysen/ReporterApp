@@ -57,7 +57,7 @@
                     Padding="4"
                     FontSize="14"
                     Grid.Row="1"
-                    Text="{Binding ReportText}"
+                    Text="{Binding ReportText, Mode=OneWay}"
                     TextWrapping="Wrap"
                     IsReadOnly="True"
                     x:Name="TextBox"

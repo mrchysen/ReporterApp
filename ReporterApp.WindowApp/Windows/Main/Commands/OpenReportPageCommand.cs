@@ -5,23 +5,20 @@ namespace ReporterApp.WindowApp.Windows.Main.Comands;
 
 public class OpenReportPageCommand : BaseMainWindowCommand
 {
-    private PageNavigatorService _pageNavigatorService;
-    private ViewModelMediator _mediator;
+    private readonly INavigationService _navigationService;
+    private readonly IReportSessionState _sessionState;
 
     public OpenReportPageCommand(
-        PageNavigatorService pageNavigatorService,
-        ViewModelMediator mediator)
+        INavigationService navigationService,
+        IReportSessionState sessionState)
     {
-        _pageNavigatorService = pageNavigatorService;
-        _mediator = mediator;
+        _navigationService = navigationService;
+        _sessionState = sessionState;
     }
 
     public override bool CanExecute(object? parameter)
-        => _mediator.ReportPageViewModel.Builder != null;
+        => _sessionState.ReportBuilder != null;
 
     public override void Execute(object? parameter)
-    {
-        _pageNavigatorService.NavigateTo(
-            new ReportPage(_mediator, false));
-    }
+        => _navigationService.NavigateTo<ReportPage>();
 }

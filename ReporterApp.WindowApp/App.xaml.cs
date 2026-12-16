@@ -63,9 +63,8 @@ public partial class App : Application
         services.AddTransient<MainWindowViewModel>();
         services.AddTransient<StartPageViewModel>();
         services.AddTransient<StartPage>();
-        services.AddTransient<ReportPage>(serviceProvider => new ReportPage(
-            serviceProvider.GetRequiredService<ViewModelMediator>(),
-            serviceProvider.GetRequiredService<IReportSessionState>().NeedToReadCar));
+        services.AddTransient<ReportPageViewModel>();
+        services.AddTransient<ReportPage>();
 
         return services.BuildServiceProvider();
     }

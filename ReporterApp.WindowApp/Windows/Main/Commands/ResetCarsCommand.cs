@@ -20,7 +20,6 @@ public class ResetCarsCommand : BaseMainWindowCommand
             .ReadOnlyNumbers(FilesConfiguration.GetCarsNumbersFilePath)
             .Cars ?? [];
 
-        _mediator.SetCars(cars);
-        _mediator.ReportPageViewModel.ResetCarInEnumerator();
+        _mediator.SetCars(cars, withReset: true);
     }
 }
