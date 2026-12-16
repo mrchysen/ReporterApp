@@ -1,14 +1,13 @@
-﻿using ReporterApp.WindowApp.Utils;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 
 namespace ReporterApp.WindowApp.Pages.NewDesign.StartPage;
 
 public partial class StartPage : Page
 {
-    public StartPage(ViewModelMediator Mediator)
+    public StartPage(StartPageViewModel viewModel)
     {
         InitializeComponent();
 
-        DataContext = Mediator.StartPageViewModel;
+        DataContext = viewModel;
     }
 }

@@ -6,23 +6,24 @@ namespace ReporterApp.WindowApp.Windows.Main.Commands;
 
 public class OpenStartPageCommand : BaseMainWindowCommand
 {
-    private PageNavigatorService _pageNavigationService;
-    private ViewModelMediator _mediator;
+    private readonly INavigationService _navigationService;
+    private readonly IReportSessionState _sessionState;
 
-    public OpenStartPageCommand(PageNavigatorService pageNavigationService, ViewModelMediator mediator)
+    public OpenStartPageCommand(
+        INavigationService navigationService,
+        IReportSessionState sessionState)
     {
-        _pageNavigationService = pageNavigationService;
-        _mediator = mediator;
+        _navigationService = navigationService;
+        _sessionState = sessionState;
     }
 
     public override void Execute(object? parameter)
     {
-        if(_mediator.ReportPageViewModel.Builder == null)
+        if (_sessionState.ReportBuilder == null)
         {
-            _mediator.SetOpenReportStatus();
+            _sessionState.SetOpenReportStatus();
         }
-        
-        _pageNavigationService.NavigateTo(
-            new StartPage(_mediator));
+
+        _navigationService.NavigateTo<StartPage>();
     }
 }

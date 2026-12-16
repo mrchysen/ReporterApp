@@ -1,5 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main.Comands;
 using ReporterApp.WindowApp.Windows.Main.Commands;
@@ -25,7 +25,10 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel(
         ViewModelMediator mediator,
-        PageNavigatorService pageNavigatorService)
+        PageNavigatorService pageNavigatorService,
+        INavigationService navigationService,
+        IReportSessionState sessionState,
+        IMessenger messenger)
     {
         _mediator = mediator;
         _pageNavigatorService = pageNavigatorService;
@@ -33,13 +36,17 @@ public partial class MainWindowViewModel : ObservableObject
         _saveReportCommand = new(_mediator);
         _openReportSettingsPageCommand = new(_pageNavigatorService, _mediator);
         _openReportPageCommand = new(_pageNavigatorService, _mediator);
-        _openReportCommand = new(_mediator, _pageNavigatorService);
+        _openReportCommand = new(navigationService, sessionState);
         _copyToClipboardCommand = new(_mediator);
         _resetCarsCommand = new(_mediator);
-        _openStartPageCommand = new(_pageNavigatorService, _mediator);
+        _openStartPageCommand = new(navigationService, sessionState);
         _openCarNumberPageCommand = new(_mediator, _pageNavigatorService);
         _openDataFolderCommand = new();
         _openConfigurationFolderCommand = new();
+
+        messenger.Register<MainWindowViewModel, ReportBuilderChangedMessage>(
+            this,
+            static (recipient, _) => recipient.RaiseCanExecuteChanged());
     }
 
     public ICommand SaveReportCommand => _saveReportCommand;

@@ -1,38 +1,29 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReporterApp.Core.Reports;
+using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 using ReporterApp.WindowApp.Utils;
 
 namespace ReporterApp.WindowApp.Pages.NewDesign.StartPage;
 
 public partial class StartPageViewModel : ObservableObject
 {
-    private readonly ViewModelMediator _mediator;
-    private readonly PageNavigatorService _pageNavigatorService;
+    private readonly IReportSessionState _sessionState;
+    private readonly INavigationService _navigationService;
 
     public StartPageViewModel(
-        ViewModelMediator mediator,
-        PageNavigatorService pageNavigatorService)
+        IReportSessionState sessionState,
+        INavigationService navigationService)
     {
-        _mediator = mediator;
-        _pageNavigatorService = pageNavigatorService;
+        _sessionState = sessionState;
+        _navigationService = navigationService;
     }
-
-    [ObservableProperty]
-    private bool _needToReadCar = true;
 
     [RelayCommand]
     private void StartReport()
     {
-        _mediator.SetReportBuilder(new ReportBuilder());
-        NavigateToReportPage();
-    }
-
-    private void NavigateToReportPage()
-    {
-        _pageNavigatorService.NavigateTo(new ReportPage.ReportPage(
-            _mediator,
-            NeedToReadCar));
-        NeedToReadCar = false;
+        _sessionState.SetReportBuilder(new ReportBuilder());
+        _navigationService.NavigateTo<ReportPage.ReportPage>();
+        _sessionState.SetOpenReportStatus(false);
     }
 }

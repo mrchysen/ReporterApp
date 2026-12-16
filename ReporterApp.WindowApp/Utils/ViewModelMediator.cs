@@ -1,17 +1,14 @@
-﻿using ReporterApp.Core.Reports;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using ReporterApp.Core.Reports;
 using ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
 using ReporterApp.WindowApp.Pages.NewDesign.FileManagementPage;
 using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
-using ReporterApp.WindowApp.Pages.NewDesign.StartPage;
-using ReporterApp.WindowApp.Windows.Main;
 
 namespace ReporterApp.WindowApp.Utils;
 
 public interface IViewModelMediator
 {
     ReportPageViewModel ReportPageViewModel { get; }
-    StartPageViewModel StartPageViewModel { get; }
-    MainWindowViewModel MainWindowViewModel { get; }
     FileManagementPageViewModel FileManagementPageViewModel { get; }
     CarNumberViewModel CarNumberViewModel { get; }
 
@@ -21,32 +18,32 @@ public interface IViewModelMediator
     void SetDate(DateTime date);
 }
 
-public class ViewModelMediator : IViewModelMediator
+public class ViewModelMediator :
+    IViewModelMediator,
+    IRecipient<ReportBuilderChangedMessage>,
+    IRecipient<CarsChangedMessage>,
+    IRecipient<ReportDateChangedMessage>
 {
-    private ReportPageViewModel _reportPageViewModel;
-    private StartPageViewModel _startPageViewModel;
-    private MainWindowViewModel _mainWindowViewModel;
-    private FileManagementPageViewModel _fileManagementPageViewModel;
-    private CarNumberViewModel _carNumberViewModel;
+    private readonly IReportSessionState _sessionState;
+    private readonly ReportPageViewModel _reportPageViewModel;
+    private readonly FileManagementPageViewModel _fileManagementPageViewModel;
+    private readonly CarNumberViewModel _carNumberViewModel;
 
     public ViewModelMediator(
-        PageNavigatorService pageNavigatorService)
+        IReportSessionState sessionState,
+        IMessenger messenger)
     {
+        _sessionState = sessionState;
+
         _fileManagementPageViewModel = new();
         _reportPageViewModel = new(this);
-        _startPageViewModel = new(this, pageNavigatorService);
-        _mainWindowViewModel = new(this, pageNavigatorService);
         _carNumberViewModel = new(this);
+
+        messenger.RegisterAll(this);
     }
 
     public ReportPageViewModel ReportPageViewModel
         => _reportPageViewModel;
-
-    public StartPageViewModel StartPageViewModel
-        => _startPageViewModel;
-
-    public MainWindowViewModel MainWindowViewModel
-        => _mainWindowViewModel;
 
     public FileManagementPageViewModel FileManagementPageViewModel
         => _fileManagementPageViewModel;
@@ -55,25 +52,30 @@ public class ViewModelMediator : IViewModelMediator
         => _carNumberViewModel;
 
     public void SetReportBuilder(IReportBuilder builder)
-    {
-        MainWindowViewModel.RaiseCanExecuteChanged();
-
-        _reportPageViewModel.Builder = builder;
-    }
+        => _sessionState.SetReportBuilder(builder);
 
     public void SetCars(List<Car> cars, bool withReset = false)
-    {
-        _reportPageViewModel.Cars = cars;
+        => _sessionState.SetCars(cars, withReset);
 
-        if (withReset)
+    public void SetOpenReportStatus(bool needToReadCar = true)
+        => _sessionState.SetOpenReportStatus(needToReadCar);
+
+    public void SetDate(DateTime date)
+        => _sessionState.SetDate(date);
+
+    void IRecipient<ReportBuilderChangedMessage>.Receive(ReportBuilderChangedMessage message)
+        => _reportPageViewModel.Builder = message.Builder;
+
+    void IRecipient<CarsChangedMessage>.Receive(CarsChangedMessage message)
+    {
+        _reportPageViewModel.Cars = message.Cars;
+
+        if (message.WithReset)
         {
             _reportPageViewModel.ResetCarInEnumerator();
         }
     }
 
-    public void SetOpenReportStatus(bool needToReadCar = true) 
-        => _startPageViewModel.NeedToReadCar = needToReadCar;
-
-    public void SetDate(DateTime date) 
-        => _fileManagementPageViewModel.ReportDate = date;
+    void IRecipient<ReportDateChangedMessage>.Receive(ReportDateChangedMessage message)
+        => _fileManagementPageViewModel.ReportDate = message.Date;
 }

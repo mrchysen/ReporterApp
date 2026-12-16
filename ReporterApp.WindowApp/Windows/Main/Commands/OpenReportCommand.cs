@@ -9,15 +9,15 @@ namespace ReporterApp.WindowApp.Windows.Main.Comands;
 
 public class OpenReportCommand : BaseMainWindowCommand
 {
-    private ViewModelMediator _mediator;
-    private PageNavigatorService _pageNavigatorService;
+    private readonly INavigationService _navigationService;
+    private readonly IReportSessionState _sessionState;
 
     public OpenReportCommand(
-        ViewModelMediator mediator, 
-        PageNavigatorService pageNavigatorService)
+        INavigationService navigationService,
+        IReportSessionState sessionState)
     {
-        _mediator = mediator;
-        _pageNavigatorService = pageNavigatorService;
+        _navigationService = navigationService;
+        _sessionState = sessionState;
     }
 
     public override void Execute(object? parameter)
@@ -34,12 +34,11 @@ public class OpenReportCommand : BaseMainWindowCommand
 
             Debug.WriteLine(result);
 
-            _mediator.SetCars(result.Cars);
-            _mediator.SetOpenReportStatus(needToReadCar: false);
-            _mediator.SetDate(ParseDateFromFilePath(filePath));
+            _sessionState.SetCars(result.Cars);
+            _sessionState.SetOpenReportStatus(needToReadCar: false);
+            _sessionState.SetDate(ParseDateFromFilePath(filePath));
 
-            _pageNavigatorService.NavigateTo(
-                new StartPage(_mediator));
+            _navigationService.NavigateTo<StartPage>();
         }
     }
 

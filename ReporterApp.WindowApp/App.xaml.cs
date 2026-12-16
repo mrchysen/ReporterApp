@@ -5,6 +5,8 @@ using Reporter.Logic.Configuration;
 using ReporterApp.DAL;
 using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Configuration;
+using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
+using ReporterApp.WindowApp.Pages.NewDesign.StartPage;
 using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main;
 using System.Diagnostics;
@@ -57,6 +59,13 @@ public partial class App : Application
         services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         services.AddSingleton<IReportSessionState, ReportSessionState>();
         services.AddSingleton<INavigationService, NavigationService>();
+
+        services.AddTransient<MainWindowViewModel>();
+        services.AddTransient<StartPageViewModel>();
+        services.AddTransient<StartPage>();
+        services.AddTransient<ReportPage>(serviceProvider => new ReportPage(
+            serviceProvider.GetRequiredService<ViewModelMediator>(),
+            serviceProvider.GetRequiredService<IReportSessionState>().NeedToReadCar));
 
         return services.BuildServiceProvider();
     }

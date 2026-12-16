@@ -6,19 +6,20 @@ namespace ReporterApp.WindowApp.Windows.Main;
 
 public partial class MainWindow : Window
 {
-    private PageNavigatorService _pageNavigationService;
-    private ViewModelMediator _mediator;
-
-    public MainWindow(PageNavigatorService pageNavigationService, ViewModelMediator mediator)
+    public MainWindow(
+        INavigationService navigationService,
+        PageNavigatorService pageNavigatorService,
+        MainWindowViewModel viewModel)
     {
         InitializeComponent();
 
-        _pageNavigationService = pageNavigationService;
-        _mediator = mediator;
+        navigationService.Initialize(Frame);
 
-        _pageNavigationService.Initialize(Frame);
-        _pageNavigationService.NavigateTo(new StartPage(_mediator));
+        // Legacy navigation service is still used by not-yet-migrated pages.
+        pageNavigatorService.Initialize(Frame);
 
-        DataContext = _mediator.MainWindowViewModel;
+        navigationService.NavigateTo<StartPage>();
+
+        DataContext = viewModel;
     }
 }
