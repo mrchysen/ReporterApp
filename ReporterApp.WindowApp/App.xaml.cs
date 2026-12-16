@@ -5,7 +5,7 @@ using Reporter.Logic.Configuration;
 using ReporterApp.DAL;
 using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Configuration;
-using ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
+using ReporterApp.WindowApp.Pages.NewDesign.CarGroupsPage;
 using ReporterApp.WindowApp.Pages.NewDesign.FileManagementPage;
 using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 using ReporterApp.WindowApp.Pages.NewDesign.StartPage;
@@ -55,6 +55,7 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
         services.AddSingleton<ICarsFileReader, CarsFileReader>();
         services.AddSingleton<ICarsFileWriter, CarsFileWriter>();
+        services.AddSingleton<ICarGroupsStore, CarGroupsStore>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         services.AddSingleton<IReportSessionState, ReportSessionState>();
@@ -67,8 +68,8 @@ public partial class App : Application
         services.AddTransient<ReportPage>();
         services.AddTransient<FileManagementPageViewModel>();
         services.AddTransient<FileManagementPage>();
-        services.AddTransient<CarNumberViewModel>();
-        services.AddTransient<CarNumberPage>();
+        services.AddTransient<CarGroupsViewModel>();
+        services.AddTransient<CarGroupsPage>();
 
         return services.BuildServiceProvider();
     }

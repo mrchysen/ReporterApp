@@ -8,6 +8,8 @@ public static class FilesConfiguration
 
     private static string _carsNumbersFileName { get; set; } = "CarsNumbers.txt";
 
+    private static string _carGroupsFileName { get; set; } = "CarGroups.json";
+
     private static string _windowConfigurationFileName { get; set; } = "Window.config.json";
 
     /// <summary>
@@ -18,6 +20,15 @@ public static class FilesConfiguration
                         AppConsts.ApplicationName,
                         _dataFolder, 
                         _carsNumbersFileName);
+
+    /// <summary>
+    /// Путь к файлу с группами машин
+    /// </summary>
+    public static string GetCarGroupsFilePath
+        => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                        AppConsts.ApplicationName,
+                        _dataFolder,
+                        _carGroupsFileName);
 
     /// <summary>
     /// Путь к папке с данными

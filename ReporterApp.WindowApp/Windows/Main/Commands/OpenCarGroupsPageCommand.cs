@@ -1,18 +1,18 @@
-﻿using ReporterApp.WindowApp.Pages.NewDesign.CarNumberPage;
+using ReporterApp.WindowApp.Pages.NewDesign.CarGroupsPage;
 using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main.Comands;
 
 namespace ReporterApp.WindowApp.Windows.Main.Commands;
 
-public class OpenCarNumberPageCommand : BaseMainWindowCommand
+public class OpenCarGroupsPageCommand : BaseMainWindowCommand
 {
     private readonly INavigationService _navigationService;
 
-    public OpenCarNumberPageCommand(INavigationService navigationService)
+    public OpenCarGroupsPageCommand(INavigationService navigationService)
     {
         _navigationService = navigationService;
     }
 
     public override void Execute(object? parameter)
-        => _navigationService.NavigateTo<CarNumberPage>();
+        => _navigationService.NavigateTo<CarGroupsPage>();
 }

@@ -59,8 +59,8 @@
                     Command="{Binding OpenReportSettingsPageCommand}"
                     Header="Параметры отчёта" />
                 <MenuItem
-                    Command="{Binding OpenCarNumberPageCommand}"
-                    Header="Номера машин"/>
+                    Command="{Binding OpenCarGroupsPageCommand}"
+                    Header="Группы машин"/>
                 <MenuItem
                     Command="{Binding OpenReportPageCommand}"
                     Header="Отчёта"/>

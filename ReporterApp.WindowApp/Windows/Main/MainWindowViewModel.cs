@@ -18,7 +18,7 @@ public partial class MainWindowViewModel : ObservableObject
     private CopyToClipboardCommand _copyToClipboardCommand;
     private ResetCarsCommand _resetCarsCommand;
     private OpenStartPageCommand _openStartPageCommand;
-    private OpenCarNumberPageCommand _openCarNumberPageCommand;
+    private OpenCarGroupsPageCommand _openCarGroupsPageCommand;
     private OpenDataFolderCommand _openDataFolderCommand;
     private OpenConfigurationFolderCommand _openConfigurationFolderCommand;
 
@@ -37,7 +37,7 @@ public partial class MainWindowViewModel : ObservableObject
         _copyToClipboardCommand = new(sessionState);
         _resetCarsCommand = new(carsFileReader, sessionState);
         _openStartPageCommand = new(navigationService, sessionState);
-        _openCarNumberPageCommand = new(navigationService);
+        _openCarGroupsPageCommand = new(navigationService);
         _openDataFolderCommand = new();
         _openConfigurationFolderCommand = new();
 
@@ -53,7 +53,7 @@ public partial class MainWindowViewModel : ObservableObject
     public ICommand CopyToClipboardCommand => _copyToClipboardCommand;
     public ICommand ResetCarsCommand => _resetCarsCommand;
     public ICommand OpenStartPageCommand => _openStartPageCommand;
-    public ICommand OpenCarNumberPageCommand => _openCarNumberPageCommand;
+    public ICommand OpenCarGroupsPageCommand => _openCarGroupsPageCommand;
     public ICommand OpenDataFolderCommand => _openDataFolderCommand;
     public ICommand OpenConfigurationFolderCommand => _openConfigurationFolderCommand;
 
