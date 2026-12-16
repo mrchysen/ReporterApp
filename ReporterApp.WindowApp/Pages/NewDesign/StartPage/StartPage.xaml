@@ -14,113 +14,122 @@
     Foreground="{StaticResource FontColorBrush}"
     d:DataContext="{d:DesignInstance vm:StartPageViewModel, IsDesignTimeCreatable=True}"
     Title="StartPage">
-    
-    <Page.Resources>
-        <Style TargetType="components:StartPageButton">
-            <Setter
-                Property="Padding"
-                Value="10" />
-            <Setter
-                Property="Margin"
-                Value="0 10 0 0" />
-        </Style>
-    </Page.Resources>
-    
+
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition 
-                Width="3*" />
-            <ColumnDefinition
-                Width="5*" />
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel
-            Margin="16 16 16 0">
-
-            <Border
-                BorderBrush="{StaticResource FontColorBrush}"
-                BorderThickness="1"
-                CornerRadius="10">
-                <TextBlock
-                    FontSize="16"
-                    Padding="8"
-                    FontWeight="Medium">
-                    Тип отчёта
-                </TextBlock>
-            </Border>
-
-            <components:StartPageButton
-                Content="Стандартный отчёт"
-                FontSize="13"
-                Command="{Binding DefaultReportCommand}"/>
-
-            <components:StartPageButton
-                Content="Топливный отчёт"
-                FontSize="13"
-                Command="{Binding GasReportCommand}"/>
-
-            <components:StartPageButton
-                Content="Топливный + стандартный отчёт"
-                FontSize="13"
-                Command="{Binding GasAndDefaultReportCommand}"/>
-        </StackPanel>
-        
         <Border
-            Grid.Column="1"
-            BorderBrush="{StaticResource FontColorBrush}"
-            BorderThickness="1 0 0 0"
-            CornerRadius="10">
-
+            Grid.Column="0"
+            Background="{StaticResource SecondaryColorBrush}"
+            Padding="32 28 32 20">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition />
-                    <RowDefinition Height="32" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-            
+
                 <StackPanel
-                    Margin="0 32 0 0">
+                    Grid.Row="0"
+                    VerticalAlignment="Center">
 
-                    <Image
-                        Source=".\..\..\..\AppImgs\StartPageReportIcon.png"
-                        Width="128" />
+                    <Border
+                        HorizontalAlignment="Left"
+                        Background="{StaticResource HighlightBrush}"
+                        CornerRadius="8"
+                        Padding="10 5"
+                        Margin="0 0 0 18">
+                        <TextBlock
+                            Text="ОТЧЁТ ЗА ДЕНЬ"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource SecondaryFontBrush}" />
+                    </Border>
 
                     <TextBlock
-                        FontSize="48"
-                        HorizontalAlignment="Center"
-                        FontWeight="Bold">
-                        Отчётник
-                    </TextBlock>
+                        Text="Новый отчёт"
+                        FontSize="28"
+                        FontWeight="SemiBold"
+                        TextWrapping="Wrap" />
 
                     <TextBlock
-                        FontSize="18"
-                        Margin="0 8 0 0"
-                        HorizontalAlignment="Center"
-                        FontWeight="DemiBold">
-                        Приложение для логистических отчётов
-                    </TextBlock>
+                        Text="Статус машин, заправки и стоянки — в одном документе."
+                        FontSize="14"
+                        LineHeight="20"
+                        Foreground="{StaticResource SecondaryFontBrush}"
+                        TextWrapping="Wrap"
+                        Margin="0 10 0 0" />
 
+                    <components:StartPageButton
+                        Content="Сформировать отчёт"
+                        Command="{Binding StartReportCommand}"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Padding="18 12"
+                        Margin="0 24 0 0"
+                        HorizontalAlignment="Left" />
                 </StackPanel>
 
                 <TextBlock
                     Grid.Row="1"
-                    
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Margin="0 0 10 0">
-                    Версия 0.1
-                </TextBlock>
+                    Text="Версия 0.1"
+                    FontSize="12"
+                    Foreground="{StaticResource SecondaryFontBrush}" />
+            </Grid>
+        </Border>
+
+        <Grid
+            Grid.Column="1"
+            Background="{StaticResource PrimaryColorBrush}"
+            Margin="32 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel
+                Grid.Row="0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+                <Border
+                    Width="128"
+                    Height="128"
+                    HorizontalAlignment="Center"
+                    Background="{StaticResource SecondaryColorBrush}"
+                    CornerRadius="64">
+                    <Image
+                        Source=".\..\..\..\AppImgs\StartPageReportIcon.png"
+                        Width="88"
+                        Height="88"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                </Border>
 
                 <TextBlock
-                    Grid.Row="1"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    Margin="10 00 0 0">
-                    made by chysen
-                </TextBlock>
+                    Text="Отчётник"
+                    FontSize="40"
+                    FontWeight="Bold"
+                    HorizontalAlignment="Center"
+                    Margin="0 20 0 0" />
 
-            </Grid>
-            
-        </Border>
-        
+                <TextBlock
+                    Text="Приложение для логистических отчётов"
+                    FontSize="16"
+                    Foreground="{StaticResource SecondaryFontBrush}"
+                    HorizontalAlignment="Center"
+                    Margin="0 8 0 0" />
+            </StackPanel>
+
+            <TextBlock
+                Grid.Row="1"
+                Text="made by chysen"
+                FontSize="12"
+                Foreground="{StaticResource SecondaryFontBrush}"
+                HorizontalAlignment="Right"
+                Margin="0 0 0 16" />
+        </Grid>
     </Grid>
 </Page>

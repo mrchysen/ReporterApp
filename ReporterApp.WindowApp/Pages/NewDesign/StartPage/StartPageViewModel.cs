@@ -22,23 +22,9 @@ public partial class StartPageViewModel : ObservableObject
     private bool _needToReadCar = true;
 
     [RelayCommand]
-    private void DefaultReport()
+    private void StartReport()
     {
-        _mediator.SetReportBuilder(new DefaultReportBuilder());
-        NavigateToReportPage();
-    }
-
-    [RelayCommand]
-    private void GasReport()
-    {
-        _mediator.SetReportBuilder(new GasReportBuilder());
-        NavigateToReportPage();
-    }
-
-    [RelayCommand]
-    private void GasAndDefaultReport()
-    {
-        _mediator.SetReportBuilder(new GasAndDefaultReportBuilder());
+        _mediator.SetReportBuilder(new ReportBuilder());
         NavigateToReportPage();
     }
 

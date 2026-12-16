@@ -113,8 +113,6 @@ public partial class ReportPageViewModel : ObservableObject
 
     private void CreateReportText()
     {
-        ReportText = _reportBuilder?
-            .AddBodyReportText(_cars, _date, true)
-            .GetReport()!;
+        ReportText = _reportBuilder?.Build(_cars, _date)!;
     }
 }

@@ -12,8 +12,7 @@ ReporterApp.UnitTests/
 │   │   ├── CarEnumeratorTests.cs
 │   │   └── CarUtilsTests.cs
 │   └── Reports/
-│       ├── DefaultReportBuilderTests.cs
-│       ├── GasReportBuilderTests.cs
+│       ├── ReportBuilderTests.cs
 │       └── ...
 ├── DAL/                     # Тесты для слоя доступа к данным
 │   └── FileAccess/
