@@ -2,7 +2,21 @@
   <Folder Name="/Элементы решения/">
     <File Path="global_tasks.md" />
     <File Path="QWEN.md" />
-    <File Path="CONTEXT.md" />
+    <File Path="GLOSSARY.md" />
+  </Folder>
+  <Folder Name="/Элементы решения/Тикеты/windowapp-architecture-refactor/">
+    <File Path=".scratch/windowapp-architecture-refactor/spec.md" />
+  </Folder>
+  <Folder Name="/Элементы решения/Тикеты/windowapp-architecture-refactor/issues/">
+    <File Path=".scratch/windowapp-architecture-refactor/issues/01-di-container-scaffold.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/02-collapse-report-types.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/03-file-access-and-dialog-interfaces.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/04-report-session-state-and-navigation-service.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/05-migrate-startpage-entry-point.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/06-migrate-reportpage.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/07-migrate-filemanagement-and-carnumber-pages.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/08-migrate-remaining-mainwindow-commands.md" />
+    <File Path=".scratch/windowapp-architecture-refactor/issues/09-remove-viewmodelmediator.md" />
   </Folder>
   <Folder Name="/Элементы решения/adr/">
     <File Path="docs/adr/0001-manual-service-collection-not-generic-host.md" />
