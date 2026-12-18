@@ -8,6 +8,7 @@ using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main.Comands;
+using System.Text.Json;
 
 namespace ReporterApp.UnitTests.WindowApp.Commands;
 
@@ -269,6 +270,33 @@ public class OpenReportCommandTests : IDisposable
         Assert.Equal(copiedReportText, openedReportText);
         _navigationServiceMock.Verify(n => n.NavigateTo<ReportPage>(), Times.Once);
         dialogMock.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+
+        // Act - save the opened report of the historical group again
+        string? resavedReportText = null;
+        var resaveClipboardMock = new Mock<IClipboardService>();
+        resaveClipboardMock
+            .Setup(c => c.SetText(It.IsAny<string>()))
+            .Callback((string text) => resavedReportText = text);
+        var resaveDialogMock = new Mock<IDialogService>();
+        resaveDialogMock
+            .Setup(d => d.Confirm(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(true);
+        var resaveCommand = new SaveReportCommand(
+            openState,
+            new CarsFileWriter(),
+            resaveDialogMock.Object,
+            resaveClipboardMock.Object,
+            _testDirectory);
+
+        resaveCommand.Execute(null);
+
+        // Assert - saved under the same historical group name from the file
+        Assert.Equal([savedPath], Directory.GetFiles(Path.Combine(_testDirectory, "2025", "5")));
+        Assert.Equal(copiedReportText, resavedReportText);
+        using var resavedDocument = JsonDocument.Parse(File.ReadAllText(savedPath));
+        Assert.Equal("Удалённая группа", resavedDocument.RootElement.GetProperty("group").GetString());
+        Assert.Equal("2025-05-10", resavedDocument.RootElement.GetProperty("date").GetString());
+        resaveDialogMock.Verify(d => d.Confirm(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
     }
 
     #endregion
