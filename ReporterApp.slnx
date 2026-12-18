@@ -18,6 +18,16 @@
     <File Path=".scratch/windowapp-architecture-refactor/issues/08-migrate-remaining-mainwindow-commands.md" />
     <File Path=".scratch/windowapp-architecture-refactor/issues/09-remove-viewmodelmediator.md" />
   </Folder>
+  <Folder Name="/Элементы решения/Тикеты/car-groups/">
+    <File Path=".scratch/car-groups/spec.md" />
+  </Folder>
+  <Folder Name="/Элементы решения/Тикеты/car-groups/issues/">
+    <File Path=".scratch/car-groups/issues/01-group-store-and-editor.md" />
+    <File Path=".scratch/car-groups/issues/02-report-by-active-group.md" />
+    <File Path=".scratch/car-groups/issues/03-new-report-file-format-save-open.md" />
+    <File Path=".scratch/car-groups/issues/04-automatic-data-migration.md" />
+    <File Path=".scratch/car-groups/issues/05-monthly-fuel-report-new-format.md" />
+  </Folder>
   <Folder Name="/Элементы решения/adr/">
     <File Path="docs/adr/0001-manual-service-collection-not-generic-host.md" />
     <File Path="docs/adr/0002-transient-viewmodels-and-report-session-state.md" />
