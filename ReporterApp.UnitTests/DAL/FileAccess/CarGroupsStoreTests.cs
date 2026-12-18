@@ -141,6 +141,30 @@ public class CarGroupsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Save_CyrillicNames_WritesReadableTextWithoutUnicodeEscapes()
+    {
+        // Arrange
+        ICarGroupsStore store = new CarGroupsStore();
+        var data = new CarGroupsData
+        {
+            Groups =
+            [
+                new CarGroup { Name = "Новая группа", Numbers = ["120", "222"] }
+            ],
+            LastSelectedGroup = "Новая группа"
+        };
+
+        // Act
+        var result = store.Save(data, _filePath);
+
+        // Assert
+        Assert.Equal(FileOperationResult.Success, result.Result);
+        var json = File.ReadAllText(_filePath);
+        Assert.Contains("Новая группа", json);
+        Assert.DoesNotContain("\\u041D", json);
+    }
+
+    [Fact]
     public void Save_LastSelectedGroup_ThenLoadPreservesSelection()
     {
         // Arrange

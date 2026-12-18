@@ -1,6 +1,8 @@
 using DAL.FileAccess;
 using ReporterApp.Core.Cars;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 
 namespace ReporterApp.DAL.FileAccess;
 
@@ -62,7 +64,11 @@ public class CarGroupsStore : ICarGroupsStore
                 Directory.CreateDirectory(directory);
             }
 
-            var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
+            var json = JsonSerializer.Serialize(data, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+            });
 
             File.WriteAllText(path, json);
 
