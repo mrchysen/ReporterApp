@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using DAL.FileAccess;
+using ReporterApp.DAL;
 using ReporterApp.DAL.FileAccess;
 using ReporterApp.WindowApp.Utils;
 using ReporterApp.WindowApp.Windows.Main.Comands;
@@ -29,12 +30,24 @@ public partial class MainWindowViewModel : ObservableObject
         ICarsFileReader carsFileReader,
         ICarsFileWriter carsFileWriter,
         ICarGroupsStore carGroupsStore,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        IClipboardService clipboardService,
+        IFileDialogService fileDialogService)
     {
-        _saveReportCommand = new(sessionState, carsFileWriter, dialogService);
+        _saveReportCommand = new(
+            sessionState,
+            carsFileWriter,
+            dialogService,
+            clipboardService,
+            FilesConfiguration.GetDataFolderPath);
         _openReportSettingsPageCommand = new(navigationService, sessionState);
         _openReportPageCommand = new(navigationService, sessionState);
-        _openReportCommand = new(navigationService, sessionState, carsFileReader);
+        _openReportCommand = new(
+            navigationService,
+            sessionState,
+            carsFileReader,
+            fileDialogService,
+            dialogService);
         _copyToClipboardCommand = new(sessionState);
         _resetCarsCommand = new(carGroupsStore, sessionState);
         _openStartPageCommand = new(navigationService, sessionState);

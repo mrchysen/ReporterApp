@@ -1,7 +1,8 @@
 ﻿using DAL.FileAccess;
-using Microsoft.Win32;
+using ReporterApp.Core.Cars;
+using ReporterApp.Core.Reports;
 using ReporterApp.DAL;
-using ReporterApp.WindowApp.Pages.NewDesign.StartPage;
+using ReporterApp.WindowApp.Pages.NewDesign.ReportPage;
 using ReporterApp.WindowApp.Utils;
 using System.Diagnostics;
 
@@ -12,45 +13,55 @@ public class OpenReportCommand : BaseMainWindowCommand
     private readonly INavigationService _navigationService;
     private readonly IReportSessionState _sessionState;
     private readonly ICarsFileReader _carsFileReader;
+    private readonly IFileDialogService _fileDialogService;
+    private readonly IDialogService _dialogService;
 
     public OpenReportCommand(
         INavigationService navigationService,
         IReportSessionState sessionState,
-        ICarsFileReader carsFileReader)
+        ICarsFileReader carsFileReader,
+        IFileDialogService fileDialogService,
+        IDialogService dialogService)
     {
         _navigationService = navigationService;
         _sessionState = sessionState;
         _carsFileReader = carsFileReader;
+        _fileDialogService = fileDialogService;
+        _dialogService = dialogService;
     }
 
     public override void Execute(object? parameter)
     {
-        OpenFileDialog fileDialog = new();
-        fileDialog.InitialDirectory = FilesConfiguration.GetDataFolderPath;
-        fileDialog.Filter = "(*.json)|*.json|All files (*.*)|*.*";
+        string? filePath = _fileDialogService.PickOpenFile(
+            FilesConfiguration.GetDataFolderPath,
+            "(*.json)|*.json|All files (*.*)|*.*");
 
-        if (fileDialog.ShowDialog() == true)
+        if (string.IsNullOrEmpty(filePath))
         {
-            string filePath = fileDialog.FileName;
-
-            var result = _carsFileReader.ReadJson(filePath);
-
-            Debug.WriteLine(result);
-
-            _sessionState.SetCars(result.Cars);
-            _sessionState.SetOpenReportStatus(needToReadCar: false);
-            _sessionState.SetDate(ParseDateFromFilePath(filePath));
-
-            _navigationService.NavigateTo<StartPage>();
+            return;
         }
-    }
 
-    private DateTime ParseDateFromFilePath(string filePath)
-    {
-        var subStr = filePath.Replace(".car.json", "");
-        var index = subStr.LastIndexOf("\\");
-        var dateStr = subStr.Substring(index).Replace("\\", "");
+        var result = _carsFileReader.ReadJson(filePath);
 
-        return DateTime.Parse(dateStr);
+        Debug.WriteLine(result);
+
+        if (result.Result != FileOperationResult.Success)
+        {
+            _dialogService.ShowMessage(result.Message, "Открытие отчёта");
+            return;
+        }
+
+        var group = new CarGroup
+        {
+            Name = result.Group,
+            Numbers = result.Cars.Select(c => c.Number).ToList()
+        };
+
+        _sessionState.SetActiveGroup(group);
+        _sessionState.SetCars(result.Cars);
+        _sessionState.SetDate(result.Date);
+        _sessionState.SetReportBuilder(new ReportBuilder());
+        _navigationService.NavigateTo<ReportPage>();
+        _sessionState.SetOpenReportStatus(false);
     }
 }

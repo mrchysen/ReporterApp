@@ -1,4 +1,7 @@
-﻿using System.Text.Json;
+﻿using ReporterApp.Core.Reports;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Unicode;
 
 namespace DAL.FileAccess;
 
@@ -14,27 +17,32 @@ public class CarsFileReader : ICarsFileReader
     protected const string NotFoundFileText = "Info: Файла машин не нашлось(примерный файл <file_name>.car)";
     protected const string SuccessText = "Ok: Всё считалось";
 
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+    };
+
     public CarsOperationInfo ReadJson(string path)
     {
-        List<Car> cars = new List<Car>();
-
         if (!File.Exists(path))
-            return GetInfoObject(cars, FileOperationResult.Info, NotFoundFileText);
-
-        using StreamReader sr = new StreamReader(path);
-
-        string json = sr.ReadToEnd();
+            return GetInfoObject(new SavedReport(), FileOperationResult.Info, NotFoundFileText);
 
         try
         {
-            cars = JsonSerializer.Deserialize<List<Car>>(json) ?? new List<Car>();
+            using StreamReader sr = new StreamReader(path);
+
+            string json = sr.ReadToEnd();
+            var report = JsonSerializer.Deserialize<SavedReport>(json, JsonOptions) ?? new SavedReport();
+            report.Group ??= string.Empty;
+            report.Cars ??= new List<Car>();
+
+            return GetInfoObject(report, FileOperationResult.Success, SuccessText);
         }
         catch (Exception ex)
         {
-            return GetInfoObject(cars, FileOperationResult.Error, "Error: " + ex.Message);
+            return GetInfoObject(new SavedReport(), FileOperationResult.Error, "Error: " + ex.Message);
         }
-
-        return GetInfoObject(cars, FileOperationResult.Success, SuccessText);
     }
 
     public CarsOperationInfo ReadOnlyNumbers(string path)
@@ -73,9 +81,18 @@ public class CarsFileReader : ICarsFileReader
         return GetInfoObject(cars, FileOperationResult.Success, SuccessText);
     }
 
-    private CarsOperationInfo GetInfoObject(List<Car> cars, FileOperationResult result, string message) => new()
+    private static CarsOperationInfo GetInfoObject(List<Car> cars, FileOperationResult result, string message) => new()
     {
         Cars = cars,
+        Result = result,
+        Message = message
+    };
+
+    private static CarsOperationInfo GetInfoObject(SavedReport report, FileOperationResult result, string message) => new()
+    {
+        Cars = report.Cars,
+        Group = report.Group,
+        Date = report.Date,
         Result = result,
         Message = message
     };

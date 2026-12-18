@@ -1,5 +1,4 @@
 using DAL.FileAccess;
-using System.Text.Json;
 
 namespace ReporterApp.UnitTests.DAL.FileAccess;
 
@@ -40,19 +39,27 @@ public class CarsFileReaderTests : IDisposable
         // Assert
         Assert.Equal(FileOperationResult.Info, result.Result);
         Assert.Empty(result.Cars);
+        Assert.Equal(string.Empty, result.Group);
+        Assert.Equal(default, result.Date);
         Assert.Contains("не нашлось", result.Message);
     }
 
     [Fact]
-    public void ReadJson_ValidJsonFile_ReturnsCarsList()
+    public void ReadJson_ValidJsonFile_ReturnsCarsGroupAndDate()
     {
         // Arrange
-        var cars = new List<Car>
-        {
-            new Car { Number = "A123BC", IsWorked = true, FuelBegin = 10, FuelEnd = 50 },
-            new Car { Number = "X456YX", IsWorked = false }
-        };
-        File.WriteAllText(_jsonFilePath, JsonSerializer.Serialize(cars));
+        var json = """
+            {
+              "version": 1,
+              "group": "Завод",
+              "date": "2025-05-10",
+              "cars": [
+                { "Number": "A123BC", "IsWorked": true, "FuelBegin": 10, "FuelEnd": 50 },
+                { "Number": "X456YX", "IsWorked": false }
+              ]
+            }
+            """;
+        File.WriteAllText(_jsonFilePath, json);
         ICarsFileReader reader = new CarsFileReader();
 
         // Act
@@ -60,16 +67,25 @@ public class CarsFileReaderTests : IDisposable
 
         // Assert
         Assert.Equal(FileOperationResult.Success, result.Result);
+        Assert.Equal("Завод", result.Group);
+        Assert.Equal(new DateTime(2025, 5, 10), result.Date);
         Assert.Equal(2, result.Cars.Count);
         Assert.Equal("A123BC", result.Cars[0].Number);
+        Assert.True(result.Cars[0].IsWorked);
+        Assert.Equal(10, result.Cars[0].FuelBegin);
+        Assert.Equal(50, result.Cars[0].FuelEnd);
         Assert.Equal("X456YX", result.Cars[1].Number);
+        Assert.False(result.Cars[1].IsWorked);
     }
 
     [Fact]
-    public void ReadJson_EmptyJsonFile_ReturnsEmptyList()
+    public void ReadJson_EmptyCarsList_ReturnsEmptyListAndMetadata()
     {
         // Arrange
-        File.WriteAllText(_jsonFilePath, "[]");
+        var json = """
+            { "version": 1, "group": "РУСАЛ", "date": "2025-05-11", "cars": [] }
+            """;
+        File.WriteAllText(_jsonFilePath, json);
         ICarsFileReader reader = new CarsFileReader();
 
         // Act
@@ -78,6 +94,8 @@ public class CarsFileReaderTests : IDisposable
         // Assert
         Assert.Equal(FileOperationResult.Success, result.Result);
         Assert.Empty(result.Cars);
+        Assert.Equal("РУСАЛ", result.Group);
+        Assert.Equal(new DateTime(2025, 5, 11), result.Date);
     }
 
     [Fact]
@@ -114,7 +132,9 @@ public class CarsFileReaderTests : IDisposable
     public void ReadJson_PartialCarData_DeserializesWithDefaultValues()
     {
         // Arrange
-        var json = """[{"Number": "A111AA"}]""";
+        var json = """
+            { "version": 1, "group": "Завод", "date": "2025-05-10", "cars": [{ "Number": "A111AA" }] }
+            """;
         File.WriteAllText(_jsonFilePath, json);
         ICarsFileReader reader = new CarsFileReader();
 
@@ -127,6 +147,24 @@ public class CarsFileReaderTests : IDisposable
         Assert.Equal("A111AA", result.Cars[0].Number);
         Assert.False(result.Cars[0].IsWorked);
         Assert.Equal(0, result.Cars[0].FuelBegin);
+    }
+
+    [Fact]
+    public void ReadJson_StandardIsoDate_ReturnsDate()
+    {
+        // Arrange
+        var json = """
+            { "version": 1, "group": "Завод", "date": "2025-05-10T00:00:00", "cars": [] }
+            """;
+        File.WriteAllText(_jsonFilePath, json);
+        ICarsFileReader reader = new CarsFileReader();
+
+        // Act
+        var result = reader.ReadJson(_jsonFilePath);
+
+        // Assert
+        Assert.Equal(FileOperationResult.Success, result.Result);
+        Assert.Equal(new DateTime(2025, 5, 10), result.Date);
     }
 
     #endregion

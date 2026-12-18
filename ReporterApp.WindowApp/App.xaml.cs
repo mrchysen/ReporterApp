@@ -57,6 +57,8 @@ public partial class App : Application
         services.AddSingleton<ICarsFileWriter, CarsFileWriter>();
         services.AddSingleton<ICarGroupsStore, CarGroupsStore>();
         services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<IClipboardService, ClipboardService>();
+        services.AddSingleton<IFileDialogService, FileDialogService>();
         services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         services.AddSingleton<IReportSessionState, ReportSessionState>();
         services.AddSingleton<INavigationService, NavigationService>();
