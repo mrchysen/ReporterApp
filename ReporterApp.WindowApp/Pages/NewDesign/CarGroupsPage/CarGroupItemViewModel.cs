@@ -7,8 +7,11 @@ public partial class CarGroupItemViewModel : ObservableObject
     public CarGroupItemViewModel(string name, IEnumerable<string> numbers)
     {
         Name = name;
+        OriginalName = name;
         NumberText = string.Join("\r\n", numbers);
     }
+
+    public string OriginalName { get; set; }
 
     [ObservableProperty]
     private string _name = string.Empty;

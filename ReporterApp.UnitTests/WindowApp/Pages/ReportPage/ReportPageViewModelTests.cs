@@ -21,9 +21,10 @@ public class ReportPageViewModelTests
         _reportBuilderMock = new Mock<IReportBuilder>();
 
         _reportBuilderMock
-            .Setup(b => b.Build(It.IsAny<List<Car>>(), It.IsAny<DateTime>()))
-            .Returns((List<Car> cars, DateTime date) => $"{date:yyyy-MM-dd}:{cars.Count}");
+            .Setup(b => b.Build(It.IsAny<List<Car>>(), It.IsAny<DateTime>(), It.IsAny<string>()))
+            .Returns((List<Car> cars, DateTime date, string groupName) => $"{groupName}|{date:yyyy-MM-dd}:{cars.Count}");
 
+        _state.SetActiveGroup(new CarGroup { Name = "Завод", Numbers = ["111", "222"] });
         _state.SetCars([new Car { Number = "111" }, new Car { Number = "222" }]);
         _state.SetDate(new DateTime(2026, 12, 16));
         _state.SetReportBuilder(_reportBuilderMock.Object);
@@ -39,7 +40,7 @@ public class ReportPageViewModelTests
         // Assert
         Assert.Equal("111", _viewModel.CurrentCarNumber);
         Assert.Same(_reportBuilderMock.Object, _viewModel.Builder);
-        Assert.Equal("2026-12-16:2", _viewModel.ReportText);
+        Assert.Equal("Завод|2026-12-16:2", _viewModel.ReportText);
     }
 
     #endregion
@@ -65,7 +66,7 @@ public class ReportPageViewModelTests
 
         // Assert
         Assert.Same(newCars, _viewModel.Cars);
-        Assert.Equal("2026-12-16:1", _viewModel.ReportText);
+        Assert.Equal("Завод|2026-12-16:1", _viewModel.ReportText);
         Assert.True(propertyChanged);
     }
 
@@ -87,7 +88,7 @@ public class ReportPageViewModelTests
         _state.SetDate(newDate);
 
         // Assert
-        Assert.Equal("2026-12-17:2", _viewModel.ReportText);
+        Assert.Equal("Завод|2026-12-17:2", _viewModel.ReportText);
         Assert.True(propertyChanged);
     }
 
@@ -105,7 +106,7 @@ public class ReportPageViewModelTests
         };
         var newBuilderMock = new Mock<IReportBuilder>();
         newBuilderMock
-            .Setup(b => b.Build(It.IsAny<List<Car>>(), It.IsAny<DateTime>()))
+            .Setup(b => b.Build(It.IsAny<List<Car>>(), It.IsAny<DateTime>(), It.IsAny<string>()))
             .Returns("new report");
 
         // Act
@@ -114,6 +115,34 @@ public class ReportPageViewModelTests
         // Assert
         Assert.Same(newBuilderMock.Object, _viewModel.Builder);
         Assert.Equal("new report", _viewModel.ReportText);
+        Assert.True(propertyChanged);
+    }
+
+    [Fact]
+    public void Receive_ActiveGroupChanged_UpdatesReportTextWithGroupAndRaisesPropertyChanged()
+    {
+        // Arrange
+        var propertyChanged = false;
+        _viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ReportPageViewModel.ReportText))
+            {
+                propertyChanged = true;
+            }
+        };
+        string? passedGroup = null;
+        _reportBuilderMock
+            .Setup(b => b.Build(It.IsAny<List<Car>>(), It.IsAny<DateTime>(), It.IsAny<string>()))
+            .Callback((List<Car> _, DateTime _, string groupName) => passedGroup = groupName)
+            .Returns((List<Car> cars, DateTime date, string groupName) => $"{groupName}|{date:yyyy-MM-dd}:{cars.Count}");
+
+        // Act
+        _state.SetActiveGroup(new CarGroup { Name = "РУСАЛ", Numbers = ["111", "222"] });
+        var reportText = _viewModel.ReportText;
+
+        // Assert
+        Assert.Equal("РУСАЛ", passedGroup);
+        Assert.Equal("РУСАЛ|2026-12-16:2", reportText);
         Assert.True(propertyChanged);
     }
 

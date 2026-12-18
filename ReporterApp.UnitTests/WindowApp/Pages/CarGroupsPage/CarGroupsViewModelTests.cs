@@ -12,6 +12,7 @@ public class CarGroupsViewModelTests
 {
     private readonly Mock<ICarGroupsStore> _groupsStoreMock = new();
     private readonly Mock<IDialogService> _dialogServiceMock = new();
+    private readonly Mock<IReportSessionState> _sessionStateMock = new();
 
     public CarGroupsViewModelTests()
     {
@@ -46,7 +47,10 @@ public class CarGroupsViewModelTests
                 });
         }
 
-        return new CarGroupsViewModel(_groupsStoreMock.Object, _dialogServiceMock.Object);
+        return new CarGroupsViewModel(
+            _groupsStoreMock.Object,
+            _dialogServiceMock.Object,
+            _sessionStateMock.Object);
     }
 
     #region Constructor Tests
@@ -198,6 +202,94 @@ public class CarGroupsViewModelTests
         // Assert
         Assert.Equal(2, viewModel.Groups.Count);
         Assert.Equal("Вторая", viewModel.SelectedGroup?.Name);
+    }
+
+    [Fact]
+    public void DeleteGroupCommand_ActiveGroup_ShowsMessageAndKeepsGroup()
+    {
+        // Arrange
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Завод", Numbers = ["111"] });
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups = [new CarGroup { Name = "Завод", Numbers = ["111"] }],
+            LastSelectedGroup = "Завод"
+        });
+
+        // Act
+        viewModel.DeleteGroupCommand.Execute(null);
+
+        // Assert
+        Assert.Single(viewModel.Groups);
+        Assert.Equal("Завод", viewModel.SelectedGroup?.Name);
+        _dialogServiceMock.Verify(d => d.Confirm(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        _dialogServiceMock.Verify(
+            d => d.ShowMessage(It.Is<string>(m => m.Contains("Нельзя удалить")), It.IsAny<string>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public void DeleteGroupCommand_OtherGroup_DeletesWithoutTouchingActiveSession()
+    {
+        // Arrange
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Завод", Numbers = ["111"] });
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups =
+            [
+                new CarGroup { Name = "Завод", Numbers = ["111"] },
+                new CarGroup { Name = "Лесовхоз", Numbers = ["222"] }
+            ],
+            LastSelectedGroup = "Лесовхоз"
+        });
+        _dialogServiceMock
+            .Setup(d => d.Confirm(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(true);
+
+        // Act
+        viewModel.DeleteGroupCommand.Execute(null);
+
+        // Assert
+        var remaining = Assert.Single(viewModel.Groups);
+        Assert.Equal("Завод", remaining.Name);
+        _sessionStateMock.Verify(s => s.SetActiveGroup(It.IsAny<CarGroup?>()), Times.Never);
+        _sessionStateMock.Verify(s => s.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()), Times.Never);
+    }
+
+    [Fact]
+    public void DeleteGroupCommand_OtherGroupRenamedToActiveOriginalName_IsNotTreatedAsActive()
+    {
+        // Arrange
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Завод", Numbers = ["111"] });
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups =
+            [
+                new CarGroup { Name = "Завод", Numbers = ["111"] },
+                new CarGroup { Name = "Другое", Numbers = ["222"] }
+            ],
+            LastSelectedGroup = "Другое"
+        });
+        viewModel.Groups[0].Name = "Новое";
+        viewModel.Groups[1].Name = "Завод";
+        viewModel.SelectedGroup = viewModel.Groups[1];
+        _dialogServiceMock
+            .Setup(d => d.Confirm(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(true);
+
+        // Act
+        viewModel.DeleteGroupCommand.Execute(null);
+
+        // Assert
+        var remaining = Assert.Single(viewModel.Groups);
+        Assert.Equal("Новое", remaining.Name);
+        _dialogServiceMock.Verify(d => d.Confirm(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+        _dialogServiceMock.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     #endregion
@@ -449,6 +541,171 @@ public class CarGroupsViewModelTests
             d => d.ShowMessage(It.Is<string>(m => m.Contains("диск переполнен")), It.IsAny<string>()),
             Times.Once);
         Assert.False(viewModel.IsSaved);
+    }
+
+    [Fact]
+    public void SaveCommand_ActiveGroupNumbersChanged_UpdatesSessionCarsPreservingData()
+    {
+        // Arrange
+        var existingCar = new Car
+        {
+            Number = "111",
+            IsWorked = true,
+            FuelBegin = 10,
+            FuelEnd = 30,
+            WasScreen = true,
+            Was24kmET = true,
+            Parking = [10],
+            AddInformation = ["Инфо"]
+        };
+        var removedCar = new Car { Number = "222" };
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Завод", Numbers = ["111", "222"] });
+        _sessionStateMock
+            .SetupGet(s => s.Cars)
+            .Returns(new List<Car> { existingCar, removedCar });
+        List<Car>? updatedCars = null;
+        _sessionStateMock
+            .Setup(s => s.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()))
+            .Callback((List<Car> cars, bool _) => updatedCars = cars);
+
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups = [new CarGroup { Name = "Завод", Numbers = ["111", "222"] }],
+            LastSelectedGroup = "Завод"
+        });
+        viewModel.SelectedGroup!.NumberText = "111\r\n333\r\n333";
+
+        // Act
+        viewModel.SaveCommand.Execute(null);
+
+        // Assert
+        Assert.NotNull(updatedCars);
+        Assert.Equal(["111", "333", "333"], updatedCars.Select(c => c.Number));
+        Assert.Same(existingCar, updatedCars[0]);
+        Assert.True(updatedCars[0].IsWorked);
+        Assert.Equal(10, updatedCars[0].FuelBegin);
+        Assert.Equal(30, updatedCars[0].FuelEnd);
+        Assert.True(updatedCars[0].WasScreen);
+        Assert.True(updatedCars[0].Was24kmET);
+        Assert.Equal([10], updatedCars[0].Parking);
+        Assert.Equal(["Инфо"], updatedCars[0].AddInformation);
+        Assert.NotSame(updatedCars[1], updatedCars[2]);
+        _sessionStateMock.Verify(
+            s => s.SetActiveGroup(It.Is<CarGroup>(g => g.Name == "Завод" && g.Numbers.SequenceEqual(new[] { "111", "333", "333" }))),
+            Times.Once);
+    }
+
+    [Fact]
+    public void SaveCommand_ActiveGroupRenamed_UpdatesSessionGroupNameWithoutTouchingCars()
+    {
+        // Arrange
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Старое", Numbers = ["111"] });
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups = [new CarGroup { Name = "Старое", Numbers = ["111"] }],
+            LastSelectedGroup = "Старое"
+        });
+        viewModel.SelectedGroup!.Name = "Новое";
+
+        // Act
+        viewModel.SaveCommand.Execute(null);
+
+        // Assert
+        _sessionStateMock.Verify(
+            s => s.SetActiveGroup(It.Is<CarGroup>(g => g.Name == "Новое" && g.Numbers.SequenceEqual(new[] { "111" }))),
+            Times.Once);
+        _sessionStateMock.Verify(s => s.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()), Times.Never);
+    }
+
+    [Fact]
+    public void SaveCommand_OtherGroupNumbersChanged_DoesNotTouchActiveSession()
+    {
+        // Arrange
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Завод", Numbers = ["111"] });
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups =
+            [
+                new CarGroup { Name = "Завод", Numbers = ["111"] },
+                new CarGroup { Name = "Лесовхоз", Numbers = ["222"] }
+            ],
+            LastSelectedGroup = "Лесовхоз"
+        });
+        viewModel.SelectedGroup!.NumberText = "222\r\n333";
+
+        // Act
+        viewModel.SaveCommand.Execute(null);
+
+        // Assert
+        _sessionStateMock.Verify(s => s.SetActiveGroup(It.IsAny<CarGroup?>()), Times.Never);
+        _sessionStateMock.Verify(s => s.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()), Times.Never);
+    }
+
+    [Fact]
+    public void SaveCommand_OtherGroupDeletedAndActiveUnchanged_DoesNotTouchActiveSession()
+    {
+        // Arrange
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Завод", Numbers = ["111"] });
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups =
+            [
+                new CarGroup { Name = "Завод", Numbers = ["111"] },
+                new CarGroup { Name = "Лесовхоз", Numbers = ["222"] }
+            ],
+            LastSelectedGroup = "Завод"
+        });
+        viewModel.SelectedGroup = viewModel.Groups[1];
+        _dialogServiceMock
+            .Setup(d => d.Confirm(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(true);
+        viewModel.DeleteGroupCommand.Execute(null);
+
+        // Act
+        viewModel.SaveCommand.Execute(null);
+
+        // Assert
+        Assert.Single(viewModel.Groups);
+        _sessionStateMock.Verify(s => s.SetActiveGroup(It.IsAny<CarGroup?>()), Times.Never);
+        _sessionStateMock.Verify(s => s.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()), Times.Never);
+    }
+
+    [Fact]
+    public void SaveCommand_StoreReturnsError_DoesNotTouchActiveSession()
+    {
+        // Arrange
+        _sessionStateMock
+            .SetupGet(s => s.ActiveGroup)
+            .Returns(new CarGroup { Name = "Завод", Numbers = ["111"] });
+        var viewModel = CreateViewModel(new CarGroupsData
+        {
+            Groups = [new CarGroup { Name = "Завод", Numbers = ["111"] }],
+            LastSelectedGroup = "Завод"
+        });
+        viewModel.SelectedGroup!.Name = "Новое";
+        viewModel.SelectedGroup.NumberText = "111\r\n222";
+        _groupsStoreMock
+            .Setup(s => s.Save(It.IsAny<CarGroupsData>(), It.IsAny<string>()))
+            .Returns(new CarGroupsOperationInfo
+            {
+                Result = FileOperationResult.Error,
+                Message = "Error: диск переполнен"
+            });
+
+        // Act
+        viewModel.SaveCommand.Execute(null);
+
+        // Assert
+        _sessionStateMock.Verify(s => s.SetActiveGroup(It.IsAny<CarGroup?>()), Times.Never);
+        _sessionStateMock.Verify(s => s.SetCars(It.IsAny<List<Car>>(), It.IsAny<bool>()), Times.Never);
     }
 
     #endregion

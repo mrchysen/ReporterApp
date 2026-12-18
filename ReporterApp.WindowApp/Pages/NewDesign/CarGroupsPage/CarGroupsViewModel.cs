@@ -15,13 +15,16 @@ public partial class CarGroupsViewModel : ObservableObject
 
     private readonly ICarGroupsStore _carGroupsStore;
     private readonly IDialogService _dialogService;
+    private readonly IReportSessionState _sessionState;
 
     public CarGroupsViewModel(
         ICarGroupsStore carGroupsStore,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        IReportSessionState sessionState)
     {
         _carGroupsStore = carGroupsStore;
         _dialogService = dialogService;
+        _sessionState = sessionState;
 
         var loadResult = _carGroupsStore.Load(FilesConfiguration.GetCarGroupsFilePath);
         var data = loadResult?.Data ?? new CarGroupsData();
@@ -70,6 +73,14 @@ public partial class CarGroupsViewModel : ObservableObject
             return;
         }
 
+        if (IsActiveGroup(SelectedGroup))
+        {
+            _dialogService.ShowMessage(
+                $"Нельзя удалить группу «{SelectedGroup.Name}»: по ней открыт отчёт.",
+                "Удаление группы");
+            return;
+        }
+
         if (!_dialogService.Confirm($"Удалить группу «{SelectedGroup.Name}»?", "Удаление группы"))
         {
             return;
@@ -88,6 +99,7 @@ public partial class CarGroupsViewModel : ObservableObject
             Name = group.Name.Trim(),
             Numbers = group.ParseNumbers()
         }).ToList();
+        var originalNames = Groups.ToDictionary(group => group, group => group.OriginalName);
 
         var error = CarGroupValidator.Validate(groups);
 
@@ -123,7 +135,72 @@ public partial class CarGroupsViewModel : ObservableObject
             return;
         }
 
+        foreach (var group in Groups)
+        {
+            group.OriginalName = group.Name;
+        }
+
+        UpdateActiveSessionGroups(groups, originalNames);
         IsSaved = true;
+    }
+
+    private void UpdateActiveSessionGroups(
+        List<CarGroup> savedGroups,
+        IReadOnlyDictionary<CarGroupItemViewModel, string> originalNames)
+    {
+        var activeGroup = _sessionState.ActiveGroup;
+
+        if (activeGroup is null)
+        {
+            return;
+        }
+
+        var activeIndex = Groups
+            .Select((group, index) => (group, index))
+            .Where(x => string.Equals(originalNames[x.group], activeGroup.Name, StringComparison.OrdinalIgnoreCase))
+            .Select(x => x.index)
+            .DefaultIfEmpty(-1)
+            .First();
+
+        if (activeIndex < 0)
+        {
+            return;
+        }
+
+        var savedGroup = savedGroups[activeIndex];
+        var nameChanged = !string.Equals(activeGroup.Name, savedGroup.Name, StringComparison.Ordinal);
+        var numbersChanged = !activeGroup.Numbers.SequenceEqual(savedGroup.Numbers);
+
+        if (!nameChanged && !numbersChanged)
+        {
+            return;
+        }
+
+        var updatedGroup = new CarGroup
+        {
+            Name = savedGroup.Name,
+            Numbers = [.. savedGroup.Numbers]
+        };
+
+        _sessionState.SetActiveGroup(updatedGroup);
+
+        if (numbersChanged)
+        {
+            var mergedCars = CarGroupCars.Merge(savedGroup, _sessionState.Cars);
+            _sessionState.SetCars(mergedCars);
+        }
+    }
+
+    private bool IsActiveGroup(CarGroupItemViewModel group)
+    {
+        var activeGroupName = _sessionState.ActiveGroup?.Name;
+
+        if (string.IsNullOrEmpty(activeGroupName))
+        {
+            return false;
+        }
+
+        return string.Equals(group.OriginalName.Trim(), activeGroupName, StringComparison.OrdinalIgnoreCase);
     }
 
     private void AddItem(CarGroup group)

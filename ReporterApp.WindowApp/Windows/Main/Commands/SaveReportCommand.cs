@@ -56,7 +56,7 @@ public class SaveReportCommand : BaseMainWindowCommand
         var infoObject = _carsFileWriter.WriteJson(cars, path);
         Debug.WriteLine(infoObject);
 
-        var reportText = _sessionState.ReportBuilder?.Build(cars, date) ?? string.Empty;
+        var reportText = _sessionState.ReportBuilder?.Build(cars, date, _sessionState.ActiveGroup?.Name ?? string.Empty) ?? string.Empty;
         Clipboard.SetText(reportText);
 
         _dialogService.ShowMessage("Файл сохранён.", "Информация");

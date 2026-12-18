@@ -28,6 +28,7 @@ public partial class MainWindowViewModel : ObservableObject
         IMessenger messenger,
         ICarsFileReader carsFileReader,
         ICarsFileWriter carsFileWriter,
+        ICarGroupsStore carGroupsStore,
         IDialogService dialogService)
     {
         _saveReportCommand = new(sessionState, carsFileWriter, dialogService);
@@ -35,13 +36,16 @@ public partial class MainWindowViewModel : ObservableObject
         _openReportPageCommand = new(navigationService, sessionState);
         _openReportCommand = new(navigationService, sessionState, carsFileReader);
         _copyToClipboardCommand = new(sessionState);
-        _resetCarsCommand = new(carsFileReader, sessionState);
+        _resetCarsCommand = new(carGroupsStore, sessionState);
         _openStartPageCommand = new(navigationService, sessionState);
         _openCarGroupsPageCommand = new(navigationService);
         _openDataFolderCommand = new();
         _openConfigurationFolderCommand = new();
 
         messenger.Register<MainWindowViewModel, ReportBuilderChangedMessage>(
+            this,
+            static (recipient, _) => recipient.RaiseCanExecuteChanged());
+        messenger.Register<MainWindowViewModel, ActiveGroupChangedMessage>(
             this,
             static (recipient, _) => recipient.RaiseCanExecuteChanged());
     }
@@ -64,5 +68,6 @@ public partial class MainWindowViewModel : ObservableObject
         _copyToClipboardCommand.RaiseCanExecuteChanged();
         _openStartPageCommand.RaiseCanExecuteChanged();
         _saveReportCommand.RaiseCanExecuteChanged();
+        _resetCarsCommand.RaiseCanExecuteChanged();
     }
 }

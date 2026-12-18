@@ -8,13 +8,15 @@ public class ReportBuilder : IReportBuilder
 {
     public const string ReportType = "Топливный + стандартный отчёт";
 
-    public string Build(List<Car> cars, DateTime date)
+    public string Build(List<Car> cars, DateTime date, string groupName)
     {
         var defaultReport = BuildDefaultReport(cars);
         var gasReport = BuildGasReport(cars);
 
+        var title = $"{groupName}: {TitleWithRussianDateConverter.GetTitle(ReportType, date)}";
+
         var sb = new StringBuilder();
-        sb.AppendLine(TitleWithRussianDateConverter.GetTitle(ReportType, date))
+        sb.AppendLine(title)
           .Append('\n')
           .Append(defaultReport)
           .Append("\n\n")

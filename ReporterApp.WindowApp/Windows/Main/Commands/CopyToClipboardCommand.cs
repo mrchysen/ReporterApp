@@ -19,7 +19,7 @@ public class CopyToClipboardCommand : BaseMainWindowCommand
     public override void Execute(object? parameter)
     {
         var reportText = _sessionState.ReportBuilder?
-            .Build(_sessionState.Cars, _sessionState.ReportDate) ?? string.Empty;
+            .Build(_sessionState.Cars, _sessionState.ReportDate, _sessionState.ActiveGroup?.Name ?? string.Empty) ?? string.Empty;
 
         Clipboard.SetText(reportText);
     }

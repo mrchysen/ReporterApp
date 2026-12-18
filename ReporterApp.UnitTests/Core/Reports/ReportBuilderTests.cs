@@ -12,10 +12,10 @@ public class ReportBuilderTests
         var cars = new List<Car>();
         var date = new DateTime(2025, 5, 10);
 
-        var expected = "Топливный + стандартный отчёт за 10.05.2025 (Суббота).";
+        var expected = "Завод: Топливный + стандартный отчёт за 10.05.2025 (Суббота).";
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Equal(expected, result);
@@ -34,14 +34,14 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         var expected = """
-            Топливный + стандартный отчёт за 10.05.2025 (Суббота).
+            Завод: Топливный + стандартный отчёт за 10.05.2025 (Суббота).
 
             111 ок.
             222 (скрин), ок.
             """;
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Equal(expected, result);
@@ -59,7 +59,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         var expected = """
-            Топливный + стандартный отчёт за 10.05.2025 (Суббота).
+            Завод: Топливный + стандартный отчёт за 10.05.2025 (Суббота).
 
             111 заправили с 10 до 30 литров(20), ок.
 
@@ -69,7 +69,7 @@ public class ReportBuilderTests
             """;
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Equal(expected, result);
@@ -86,10 +86,10 @@ public class ReportBuilderTests
         };
         var date = new DateTime(2025, 5, 10);
 
-        var expectedTitle = "Топливный + стандартный отчёт за 10.05.2025 (Суббота).";
+        var expectedTitle = "Завод: Топливный + стандартный отчёт за 10.05.2025 (Суббота).";
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.StartsWith(expectedTitle, result);
@@ -109,7 +109,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.DoesNotContain("заправка:", result);
@@ -129,7 +129,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         var expected = """
-            Топливный + стандартный отчёт за 10.05.2025 (Суббота).
+            Завод: Топливный + стандартный отчёт за 10.05.2025 (Суббота).
 
             111 заправили с 10 до 50 литров(40), ок.
             222 заправили с 20 до 60 литров(40), ок.
@@ -141,7 +141,7 @@ public class ReportBuilderTests
             """;
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Equal(expected, result);
@@ -159,7 +159,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         var expected = """
-            Топливный + стандартный отчёт за 10.05.2025 (Суббота).
+            Завод: Топливный + стандартный отчёт за 10.05.2025 (Суббота).
 
             111 была заправка(около 30), ок.
 
@@ -169,7 +169,7 @@ public class ReportBuilderTests
             """;
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Equal(expected, result);
@@ -189,7 +189,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         var expected = """
-            Топливный + стандартный отчёт за 10.05.2025 (Суббота).
+            Завод: Топливный + стандартный отчёт за 10.05.2025 (Суббота).
 
             111 заправили с 10 до 40 литров(30), ок.
             222 была заправка(около 25), ок.
@@ -202,7 +202,7 @@ public class ReportBuilderTests
             """;
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Equal(expected, result);
@@ -223,7 +223,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Contains($"Итого {expectedTotal} литров.", result);
@@ -241,7 +241,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Contains("111 не работал.", result);
@@ -260,7 +260,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Contains("111 (скрин), ок.", result);
@@ -278,7 +278,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Contains("111 ездил на 20 км енисейского тракта.", result);
@@ -296,7 +296,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Contains("Стоянки:", result);
@@ -315,7 +315,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Contains("111 Замена колеса, ок.", result);
@@ -334,7 +334,7 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        var result = reportBuilder.Build(cars, date);
+        var result = reportBuilder.Build(cars, date, "Завод");
 
         // Assert
         Assert.Contains("AAA заправили с 10 до 30 литров(20), ок.", result);
@@ -360,8 +360,8 @@ public class ReportBuilderTests
         var date = new DateTime(2025, 5, 10);
 
         // Act
-        reportBuilder.Build(cars1, date);
-        var result = reportBuilder.Build(cars2, date);
+        reportBuilder.Build(cars1, date, "Завод");
+        var result = reportBuilder.Build(cars2, date, "Завод");
 
         // Assert
         Assert.Contains("222 ок.", result);

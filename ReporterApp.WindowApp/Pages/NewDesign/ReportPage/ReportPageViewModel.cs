@@ -12,13 +12,15 @@ public partial class ReportPageViewModel :
     ObservableObject,
     IRecipient<CarsChangedMessage>,
     IRecipient<ReportBuilderChangedMessage>,
-    IRecipient<ReportDateChangedMessage>
+    IRecipient<ReportDateChangedMessage>,
+    IRecipient<ActiveGroupChangedMessage>
 {
     private readonly IMessenger _messenger;
     private List<Car> _cars;
     private IReportBuilder? _reportBuilder;
     private CarEnumerator _carEnumerator;
     private DateTime _date;
+    private string _groupName;
 
     private NextCarCommand _nextCarCommand;
     private PrevCarCommand _prevCarCommand;
@@ -37,6 +39,7 @@ public partial class ReportPageViewModel :
         _cars = sessionState.Cars ?? [];
         _reportBuilder = sessionState.ReportBuilder;
         _date = sessionState.ReportDate;
+        _groupName = sessionState.ActiveGroup?.Name ?? string.Empty;
 
         _carEnumerator = new(_cars);
         _messenger.RegisterAll(this);
@@ -98,7 +101,7 @@ public partial class ReportPageViewModel :
         }
     }
 
-    public string ReportText => _reportBuilder?.Build(_cars, _date) ?? string.Empty;
+    public string ReportText => _reportBuilder?.Build(_cars, _date, _groupName) ?? string.Empty;
 
     public ICommand NextCarCommand => _nextCarCommand;
     public ICommand PrevCarCommand => _prevCarCommand;
@@ -127,6 +130,12 @@ public partial class ReportPageViewModel :
     public void Receive(ReportDateChangedMessage message)
     {
         _date = message.Date;
+        CreateReportText();
+    }
+
+    public void Receive(ActiveGroupChangedMessage message)
+    {
+        _groupName = message.Group?.Name ?? string.Empty;
         CreateReportText();
     }
 

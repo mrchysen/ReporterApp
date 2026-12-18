@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Messaging;
 using Moq;
+using ReporterApp.Core.Cars;
 using ReporterApp.Core.Reports;
 using ReporterApp.WindowApp.Utils;
 
@@ -9,7 +10,8 @@ public class ReportSessionStateTests :
     IRecipient<CarsChangedMessage>,
     IRecipient<ReportDateChangedMessage>,
     IRecipient<ReportBuilderChangedMessage>,
-    IRecipient<NeedToReadCarChangedMessage>
+    IRecipient<NeedToReadCarChangedMessage>,
+    IRecipient<ActiveGroupChangedMessage>
 {
     private readonly WeakReferenceMessenger _messenger;
     private readonly ReportSessionState _state;
@@ -18,6 +20,7 @@ public class ReportSessionStateTests :
     private readonly List<ReportDateChangedMessage> _dateMessages = [];
     private readonly List<ReportBuilderChangedMessage> _builderMessages = [];
     private readonly List<NeedToReadCarChangedMessage> _needToReadCarMessages = [];
+    private readonly List<ActiveGroupChangedMessage> _activeGroupMessages = [];
 
     public ReportSessionStateTests()
     {
@@ -30,6 +33,7 @@ public class ReportSessionStateTests :
     void IRecipient<ReportDateChangedMessage>.Receive(ReportDateChangedMessage message) => _dateMessages.Add(message);
     void IRecipient<ReportBuilderChangedMessage>.Receive(ReportBuilderChangedMessage message) => _builderMessages.Add(message);
     void IRecipient<NeedToReadCarChangedMessage>.Receive(NeedToReadCarChangedMessage message) => _needToReadCarMessages.Add(message);
+    void IRecipient<ActiveGroupChangedMessage>.Receive(ActiveGroupChangedMessage message) => _activeGroupMessages.Add(message);
 
     #region SetCars Tests
 
@@ -62,6 +66,41 @@ public class ReportSessionStateTests :
         var message = Assert.Single(_carsMessages);
         Assert.Same(cars, message.Cars);
         Assert.True(message.WithReset);
+    }
+
+    #endregion
+
+    #region SetActiveGroup Tests
+
+    [Fact]
+    public void SetActiveGroup_ValidGroup_UpdatesStateAndNotifiesSubscriber()
+    {
+        // Arrange
+        var group = new CarGroup { Name = "Завод", Numbers = ["111", "222"] };
+
+        // Act
+        _state.SetActiveGroup(group);
+
+        // Assert
+        Assert.Same(group, _state.ActiveGroup);
+        var message = Assert.Single(_activeGroupMessages);
+        Assert.Same(group, message.Group);
+    }
+
+    [Fact]
+    public void SetActiveGroup_Null_UpdatesStateAndNotifiesSubscriber()
+    {
+        // Arrange
+        _state.SetActiveGroup(new CarGroup { Name = "Завод" });
+        _activeGroupMessages.Clear();
+
+        // Act
+        _state.SetActiveGroup(null);
+
+        // Assert
+        Assert.Null(_state.ActiveGroup);
+        var message = Assert.Single(_activeGroupMessages);
+        Assert.Null(message.Group);
     }
 
     #endregion
